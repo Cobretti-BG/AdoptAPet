@@ -52,24 +52,30 @@ Clone the repository from GitHub and open `AdoptAPet.sln` in Visual Studio.
 
 ### 2. Configure the database
 
-The connection string settings are stored in `AdoptAPet.Web/appsettings.json`.
+The application uses Microsoft SQL Server.
 
-Configure `DefaultConnection` for your local SQL Server instance and authentication method. For example with windows authentication:
+For local development, configure the database connection using
+ASP.NET Core User Secrets.
+
+1. Open the solution in Visual Studio.
+2. Right-click `AdoptAPet.Web`.
+3. Select **Manage User Secrets**.
+4. Add the following configuration, replacing the placeholder
+   with your own SQL Server connection string:
 
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=YOUR_SERVER_NAME;Database=AdoptAPetDb;Trusted_Connection=True;TrustServerCertificate=True"
+    "SqlServerConnection": "Server=YOUR_SERVER\\SQLEXPRESS;Database=AdoptAPetDb;Trusted_Connection=True;TrustServerCertificate=True"
   }
 }
 ```
 
+The application reads the `SqlServerConnection` setting
+from ASP.NET Core configuration.
 
-### 3. Apply database migrations
+User Secrets are intended for local development and are not
+committed to the Git repository.
 
-Open the Package Manager Console in Visual Studio, select `AdoptAPet.Data` as the Default project and ensure `AdoptAPet.Web` is the startup project.
-
-Run:
-```
-Update-Database
-```
+After configuring the connection, apply the EF Core migrations
+and start the application.

@@ -16,7 +16,7 @@
             string connectionString =
                 configuration.GetConnectionString("SqlServerConnection")
                 ?? throw new InvalidOperationException(
-                    "Connection string 'DefaultConnection' not found.");
+                    "Connection string 'SqlServerConnection' not found.");
 
             services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(connectionString));
