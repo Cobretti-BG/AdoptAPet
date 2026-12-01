@@ -1,12 +1,12 @@
 ﻿namespace AdoptAPet.Web.Extensions
 {
+    using Microsoft.AspNetCore.Identity;
     using Microsoft.EntityFrameworkCore;
-
     using Data;
     using Data.Models;
-
     using Service.Contracts;
     using Service.Services;
+
     public static class ServiceCollectionExtension
     {
         public static IServiceCollection AddApplicationDbContext(
@@ -24,27 +24,20 @@
             return services;
         }
 
+
         public static IServiceCollection AddApplicationIdentity(
-    this IServiceCollection services)
+            this IServiceCollection services,
+            IConfiguration configuration)
         {
-            services.AddDefaultIdentity<ApplicationUser>(options =>
-            {
-                options.SignIn.RequireConfirmedAccount = false;
-
-                options.Password.RequireNonAlphanumeric = false;
-                options.Password.RequireDigit = false;
-                options.Password.RequireUppercase = false;
-
-                options.Lockout.DefaultLockoutTimeSpan =
-                    TimeSpan.FromMinutes(15);
-
-                options.Lockout.MaxFailedAccessAttempts = 5;
-                options.Lockout.AllowedForNewUsers = true;
-            })
+            services.AddDefaultIdentity<ApplicationUser>()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
+
+            services.Configure<IdentityOptions>(
+                configuration.GetSection("IdentitySettings"));
 
             return services;
         }
+
 
         public static IServiceCollection AddApplicationServices(
         this IServiceCollection services)
