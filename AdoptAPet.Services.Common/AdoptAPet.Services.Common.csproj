@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AdoptAPet.Data\AdoptAPet.Data.csproj" />
+    <ProjectReference Include="..\AdoptAPet.Data.Models\AdoptAPet.Data.Models.csproj" />
   </ItemGroup>
 
 </Project>

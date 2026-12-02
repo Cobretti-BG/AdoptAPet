@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AdoptAPet.Data.Common\AdoptAPet.Data.Common.csproj" />
+    <ProjectReference Include="..\AdoptAPet.Data.Models\AdoptAPet.Data.Models.csproj" />
   </ItemGroup>
 
 </Project>
