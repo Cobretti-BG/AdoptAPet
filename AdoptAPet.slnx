@@ -1,7 +1,10 @@
 <Solution>
-  <Project Path="AdoptAPet.Common/AdoptAPet.Common.csproj" />
+  <Project Path="AdoptAPet.Data.Common/AdoptAPet.Data.Common.csproj" Id="89ad4d50-d92b-4c8f-884e-e2b97c095f36" />
+  <Project Path="AdoptAPet.Data.Models/AdoptAPet.Data.Models.csproj" Id="8671c2f7-4f36-4e27-9042-3e4fce6d6f08" />
   <Project Path="AdoptAPet.Data/AdoptAPet.Data.csproj" />
-  <Project Path="AdoptAPet.Service/AdoptAPet.Service.csproj" />
+  <Project Path="AdoptAPet.GCommon/AdoptAPet.GCommon.csproj" Id="8c0bd08b-408f-435e-85f0-3c3c311f5be4" />
+  <Project Path="AdoptAPet.Services.Common/AdoptAPet.Services.Common.csproj" Id="5d6cee9f-d9b8-4c58-8220-a1852e6eed9b" />
   <Project Path="AdoptAPet.Services.Core.Tests/AdoptAPet.Services.Core.Tests.csproj" Id="218e7ba7-08cf-4f25-8ff8-0e251c9923d6" />
+  <Project Path="AdoptAPet.Services.Core/AdoptAPet.Services.Core.csproj" />
   <Project Path="AdoptAPet.Web/AdoptAPet.Web.csproj" />
 </Solution>

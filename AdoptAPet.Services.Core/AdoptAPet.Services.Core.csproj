@@ -11,8 +11,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AdoptAPet.Common\AdoptAPet.Common.csproj" />
+    <ProjectReference Include="..\AdoptAPet.Data.Common\AdoptAPet.Data.Common.csproj" />
     <ProjectReference Include="..\AdoptAPet.Data\AdoptAPet.Data.csproj" />
+    <ProjectReference Include="..\AdoptAPet.Services.Common\AdoptAPet.Services.Common.csproj" />
   </ItemGroup>
 
 </Project>

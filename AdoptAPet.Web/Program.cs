@@ -3,8 +3,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 namespace AdoptAPet.Web
 {
-    using Extensions;
     using Microsoft.AspNetCore.Mvc;
+
+    using Extensions;
 
     public class Program
     {
