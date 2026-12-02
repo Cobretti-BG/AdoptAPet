@@ -1,9 +1,11 @@
+using AdoptAPet.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using AdoptAPet.Data;
 namespace AdoptAPet.Web
 {
     using Extensions;
+    using Microsoft.AspNetCore.Mvc;
+
     public class Program
     {
         public static void Main(string[] args)
@@ -14,7 +16,11 @@ namespace AdoptAPet.Web
             builder.Services.AddApplicationDbContext(builder.Configuration);
             builder.Services.AddApplicationIdentity(builder.Configuration);
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddControllersWithViews(options =>
+            {
+                options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+            });
+
 
             builder.Services.AddApplicationServices();
 
