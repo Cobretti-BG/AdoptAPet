@@ -782,5 +782,406 @@
 
             Assert.Equal(PetStatus.Available, savedPetStatus);
         }
+
+        [Fact]
+        public async Task GetByApplicantAsync_ShouldReturnOnlyApplicantsRequestsOrderedByNewest()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "owner@test.com",
+                Email = "owner@test.com"
+            };
+
+            ApplicationUser applicant = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "applicant@test.com",
+                Email = "applicant@test.com"
+            };
+
+            ApplicationUser anotherApplicant = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "another@test.com",
+                Email = "another@test.com"
+            };
+
+            database.Context.Users.AddRange(owner, applicant, anotherApplicant);
+
+            DateTime now = DateTime.UtcNow;
+
+            Pet dog = new Pet
+            {
+                Name = "Buddy",
+                Species = "Dog",
+                Description = "A friendly dog looking for a home.",
+                Location = "Sofia",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id,
+                CreatedOn = now.AddDays(-10)
+            };
+
+            Pet cat = new Pet
+            {
+                Name = "Luna",
+                Species = "Cat",
+                Description = "A lovely cat looking for a home.",
+                Location = "Plovdiv",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id,
+                CreatedOn = now.AddDays(-5)
+            };
+
+            database.Context.Pets.AddRange(dog, cat);
+            await database.Context.SaveChangesAsync();
+
+            AdoptionRequest olderRequest = new AdoptionRequest
+            {
+                PetId = dog.Id,
+                ApplicantId = applicant.Id,
+                Message = "I would love to adopt Buddy.",
+                Status = AdoptionRequestStatus.Pending,
+                CreatedOn = now.AddDays(-3)
+            };
+
+            AdoptionRequest newerRequest = new AdoptionRequest
+            {
+                PetId = cat.Id,
+                ApplicantId = applicant.Id,
+                Message = "I would love to adopt Luna.",
+                Status = AdoptionRequestStatus.Rejected,
+                CreatedOn = now.AddDays(-1)
+            };
+
+            AdoptionRequest anotherApplicantsRequest = new AdoptionRequest
+            {
+                PetId = dog.Id,
+                ApplicantId = anotherApplicant.Id,
+                Message = "I would also love to adopt Buddy.",
+                Status = AdoptionRequestStatus.Pending,
+                CreatedOn = now
+            };
+
+            database.Context.AdoptionRequests.AddRange(
+                olderRequest,
+                newerRequest,
+                anotherApplicantsRequest);
+
+            await database.Context.SaveChangesAsync();
+
+            AdoptionRequestService service = new AdoptionRequestService(database.Context);
+
+            // Act
+            ServiceResult<IReadOnlyCollection<AdoptionRequestDto>> result = await service.GetByApplicantAsync(applicant.Id);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(result.Data);
+            Assert.Equal(2, result.Data.Count);
+
+            AdoptionRequestDto[] requests = result.Data.ToArray();
+
+            // Newest request first
+            Assert.Equal(newerRequest.Id, requests[0].Id);
+            Assert.Equal(cat.Id, requests[0].PetId);
+            Assert.Equal("Luna", requests[0].PetName);
+            Assert.Equal("Cat", requests[0].PetSpecies);
+            Assert.Equal(applicant.Id, requests[0].ApplicantId);
+            Assert.Equal("applicant@test.com", requests[0].ApplicantUserName);
+            Assert.Equal(AdoptionRequestStatus.Rejected, requests[0].Status);
+
+            // Older request second
+            Assert.Equal(olderRequest.Id, requests[1].Id);
+            Assert.Equal("Buddy", requests[1].PetName);
+            Assert.Equal("Dog", requests[1].PetSpecies);
+            Assert.Equal(AdoptionRequestStatus.Pending, requests[1].Status);
+
+            // Another applicant's request must not appear
+            Assert.DoesNotContain(
+                requests,
+                r => r.Id == anotherApplicantsRequest.Id);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        public async Task GetByApplicantAsync_WhenApplicantIdIsInvalid_ShouldReturnUserNotAuthenticated(string? invalidApplicantId)
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            AdoptionRequestService service =new AdoptionRequestService(database.Context);
+
+            // Act
+            var result = await service.GetByApplicantAsync(invalidApplicantId!);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+
+            Assert.Equal(
+                ServiceErrorKeys.UserNotAuthenticated,
+                result.ErrorKey);
+
+            Assert.Null(result.Data);
+        }
+
+        [Fact]
+        public async Task GetByPetOwnerAsync_ShouldReturnOnlyRequestsForOwnersPetOrderedByNewest()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "owner@test.com",
+                Email = "owner@test.com"
+            };
+
+            ApplicationUser anotherOwner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "anotherowner@test.com",
+                Email = "anotherowner@test.com"
+            };
+
+            ApplicationUser firstApplicant = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "first@test.com",
+                Email = "first@test.com"
+            };
+
+            ApplicationUser secondApplicant = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "second@test.com",
+                Email = "second@test.com"
+            };
+
+            database.Context.Users.AddRange(
+                owner, anotherOwner, firstApplicant, secondApplicant);
+
+            DateTime now = DateTime.UtcNow;
+
+            Pet ownersPet = new Pet
+            {
+                Name = "Buddy",
+                Species = "Dog",
+                Description = "A friendly dog looking for a home.",
+                Location = "Sofia",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id,
+                CreatedOn = now.AddDays(-10)
+            };
+
+            Pet anotherOwnersPet = new Pet
+            {
+                Name = "Luna",
+                Species = "Cat",
+                Description = "A lovely cat looking for a home.",
+                Location = "Plovdiv",
+                Status = PetStatus.Available,
+                OwnerId = anotherOwner.Id,
+                CreatedOn = now.AddDays(-5)
+            };
+
+            database.Context.Pets.AddRange(
+                ownersPet, anotherOwnersPet);
+
+            await database.Context.SaveChangesAsync();
+
+            AdoptionRequest olderRequest = new AdoptionRequest
+            {
+                PetId = ownersPet.Id,
+                ApplicantId = firstApplicant.Id,
+                Message = "I would love to adopt Buddy.",
+                Status = AdoptionRequestStatus.Pending,
+                CreatedOn = now.AddDays(-3)
+            };
+
+            AdoptionRequest newerRequest = new AdoptionRequest
+            {
+                PetId = ownersPet.Id,
+                ApplicantId = secondApplicant.Id,
+                Message = "I would also love to adopt Buddy.",
+                Status = AdoptionRequestStatus.Rejected,
+                CreatedOn = now.AddDays(-1)
+            };
+
+            AdoptionRequest unrelatedRequest = new AdoptionRequest
+            {
+                PetId = anotherOwnersPet.Id,
+                ApplicantId = firstApplicant.Id,
+                Message = "I would love to adopt Luna.",
+                Status = AdoptionRequestStatus.Pending,
+                CreatedOn = now
+            };
+
+            database.Context.AdoptionRequests.AddRange(
+                olderRequest,
+                newerRequest,
+                unrelatedRequest);
+
+            await database.Context.SaveChangesAsync();
+
+            AdoptionRequestService service = new AdoptionRequestService(database.Context);
+
+            // Act
+            ServiceResult<IReadOnlyCollection<AdoptionRequestDto>> result = await service.GetByPetOwnerAsync(
+                owner.Id, ownersPet.Id);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(result.Data);
+            Assert.Equal(2, result.Data.Count);
+
+            AdoptionRequestDto[] requests = result.Data.ToArray();
+
+            // Newest request first
+            Assert.Equal(newerRequest.Id, requests[0].Id);
+            Assert.Equal("Buddy", requests[0].PetName);
+            Assert.Equal("Dog", requests[0].PetSpecies);
+            Assert.Equal(secondApplicant.Id, requests[0].ApplicantId);
+            Assert.Equal("second@test.com", requests[0].ApplicantUserName);
+            Assert.Equal(AdoptionRequestStatus.Rejected, requests[0].Status);
+
+            // Older request second
+            Assert.Equal(olderRequest.Id, requests[1].Id);
+            Assert.Equal(firstApplicant.Id, requests[1].ApplicantId);
+            Assert.Equal("first@test.com", requests[1].ApplicantUserName);
+            Assert.Equal(AdoptionRequestStatus.Pending, requests[1].Status);
+
+            // Requests for another owner's pet must be excluded
+            Assert.DoesNotContain(
+                requests,
+                r => r.Id == unrelatedRequest.Id);
+        }
+
+        [Fact]
+        public async Task GetByPetOwnerAsync_WhenUserIsNotPetOwner_ShouldReturnPetNotFound()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "owner@test.com",
+                Email = "owner@test.com"
+            };
+
+            ApplicationUser anotherUser = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "another@test.com",
+                Email = "another@test.com"
+            };
+
+            ApplicationUser applicant = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "applicant@test.com",
+                Email = "applicant@test.com"
+            };
+
+            database.Context.Users.AddRange(owner, anotherUser, applicant);
+
+            Pet pet = new Pet
+            {
+                Name = "Buddy",
+                Species = "Dog",
+                Description = "A friendly dog looking for a home.",
+                Location = "Sofia",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id,
+                CreatedOn = DateTime.UtcNow
+            };
+
+            database.Context.Pets.Add(pet);
+            await database.Context.SaveChangesAsync();
+
+            AdoptionRequest request = new AdoptionRequest
+            {
+                PetId = pet.Id,
+                ApplicantId = applicant.Id,
+                Message = "I would love to adopt Buddy.",
+                Status = AdoptionRequestStatus.Pending,
+                CreatedOn = DateTime.UtcNow
+            };
+
+            database.Context.AdoptionRequests.Add(request);
+            await database.Context.SaveChangesAsync();
+
+            AdoptionRequestService service = new AdoptionRequestService(database.Context);
+
+            // Act
+            ServiceResult<IReadOnlyCollection<AdoptionRequestDto>> result = await service.GetByPetOwnerAsync(anotherUser.Id, pet.Id);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+
+            Assert.Equal(
+                ServiceErrorKeys.PetNotFound,
+                result.ErrorKey);
+
+            Assert.Null(result.Data);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        public async Task GetByPetOwnerAsync_WhenOwnerIdIsInvalid_ShouldReturnUserNotAuthenticated(string? invalidOwnerId)
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            AdoptionRequestService service = new AdoptionRequestService(database.Context);
+
+            // Act
+            ServiceResult<IReadOnlyCollection<AdoptionRequestDto>> result = await service.GetByPetOwnerAsync(invalidOwnerId!, 1);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+
+            Assert.Equal(
+                ServiceErrorKeys.UserNotAuthenticated,
+                result.ErrorKey);
+
+            Assert.Null(result.Data);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        [InlineData(-100)]
+        public async Task GetByPetOwnerAsync_WhenPetIdIsInvalid_ShouldReturnInvalidPetId(int invalidPetId)
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            AdoptionRequestService service = new AdoptionRequestService(database.Context);
+
+            string ownerId = Guid.NewGuid().ToString();
+
+            // Act
+            ServiceResult<IReadOnlyCollection<AdoptionRequestDto>> result = await service.GetByPetOwnerAsync(ownerId, invalidPetId);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+
+            Assert.Equal(
+                ServiceErrorKeys.InvalidPetId,
+                result.ErrorKey);
+
+            Assert.Null(result.Data);
+        }
+
     }
 }

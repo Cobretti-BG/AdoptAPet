@@ -344,5 +344,325 @@
             Assert.False(petStillExists);
         }
 
+        [Fact]
+        public async Task GetByIdAsync_WhenPetExists_ShouldReturnPetDto()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "owner@test.com",
+                Email = "owner@test.com"
+            };
+
+            database.Context.Users.Add(owner);
+
+            Pet pet = new Pet
+            {
+                Name = "Buddy",
+                Species = "Dog",
+                Breed = "Labrador",
+                Description = "A friendly dog looking for a home.",
+                Location = "Sofia",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id,
+                CreatedOn = DateTime.UtcNow
+            };
+
+            database.Context.Pets.Add(pet);
+            await database.Context.SaveChangesAsync();
+
+            PetService service = new PetService(database.Context);
+
+            // Act
+            ServiceResult<PetDto> result = await service.GetByIdAsync(pet.Id);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(result.Data);
+
+            Assert.Equal(pet.Id, result.Data.Id);
+            Assert.Equal("Buddy", result.Data.Name);
+            Assert.Equal("Dog", result.Data.Species);
+            Assert.Equal("Labrador", result.Data.Breed);
+            Assert.Equal("Sofia", result.Data.Location);
+        }
+
+        [Fact]
+        public async Task GetByIdAsync_WhenPetDoesNotExist_ShouldReturnPetNotFound()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            PetService service = new PetService(database.Context);
+
+            int nonexistentPetId = 9999;
+
+            // Act
+            ServiceResult<PetDto> result = await service.GetByIdAsync(nonexistentPetId);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(
+                ServiceErrorKeys.PetNotFound,
+                result.ErrorKey);
+            Assert.Null(result.Data);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        [InlineData(-100)]
+        public async Task GetByIdAsync_WhenIdIsInvalid_ShouldReturnPetNotFound(int invalidId)
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            PetService service = new PetService(database.Context);
+
+            // Act
+            ServiceResult<PetDto> result = await service.GetByIdAsync(invalidId);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(
+                ServiceErrorKeys.PetNotFound,
+                result.ErrorKey);
+            Assert.Null(result.Data);
+        }
+
+        [Fact]
+        public async Task GetAvailableAsync_ShouldReturnOnlyAvailablePetsOrderedByNewest()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "owner@test.com",
+                Email = "owner@test.com"
+            };
+
+            database.Context.Users.Add(owner);
+
+            DateTime now = DateTime.UtcNow;
+
+            Pet oldestAvailablePet = new Pet
+            {
+                Name = "Buddy",
+                Species = "Dog",
+                Description = "A friendly dog looking for a home.",
+                Location = "Sofia",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id,
+                CreatedOn = now.AddDays(-5)
+            };
+
+            Pet adoptedPet = new Pet
+            {
+                Name = "Max",
+                Species = "Dog",
+                Description = "A dog who has already found a home.",
+                Location = "Plovdiv",
+                Status = PetStatus.Adopted,
+                OwnerId = owner.Id,
+                CreatedOn = now.AddDays(-1)
+            };
+
+            Pet newestAvailablePet = new Pet
+            {
+                Name = "Luna",
+                Species = "Cat",
+                Description = "A lovely cat looking for a home.",
+                Location = "Varna",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id,
+                CreatedOn = now
+            };
+
+            database.Context.Pets.AddRange(
+                oldestAvailablePet,
+                adoptedPet,
+                newestAvailablePet);
+
+            await database.Context.SaveChangesAsync();
+
+            PetService service = new PetService(database.Context);
+
+            // Act
+            ServiceResult<IReadOnlyCollection<PetDto>> result = await service.GetAvailableAsync();
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(result.Data);
+
+            Assert.Equal(2, result.Data.Count);
+
+            PetDto[] pets = result.Data.ToArray();
+
+            Assert.Equal(newestAvailablePet.Id, pets[0].Id);
+            Assert.Equal("Luna", pets[0].Name);
+
+            Assert.Equal(oldestAvailablePet.Id, pets[1].Id);
+            Assert.Equal("Buddy", pets[1].Name);
+
+            Assert.DoesNotContain(
+                pets,
+                p => p.Id == adoptedPet.Id);
+        }
+
+        [Fact]
+        public async Task GetAvailableAsync_WhenNoAvailablePets_ShouldReturnEmptyCollection()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "owner@test.com",
+                Email = "owner@test.com"
+            };
+
+            database.Context.Users.Add(owner);
+
+            Pet adoptedPet = new Pet
+            {
+                Name = "Max",
+                Species = "Dog",
+                Description = "A dog who has already found a home.",
+                Location = "Sofia",
+                Status = PetStatus.Adopted,
+                OwnerId = owner.Id,
+                CreatedOn = DateTime.UtcNow
+            };
+
+            database.Context.Pets.Add(adoptedPet);
+            await database.Context.SaveChangesAsync();
+
+            PetService service = new PetService(database.Context);
+
+            // Act
+            ServiceResult<IReadOnlyCollection<PetDto>> result = await service.GetAvailableAsync();
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(result.Data);
+            Assert.Empty(result.Data);
+        }
+
+        [Fact]
+        public async Task GetByOwnerAsync_ShouldReturnOnlyOwnersPetsOrderedByNewest()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "owner@test.com",
+                Email = "owner@test.com"
+            };
+
+            ApplicationUser anotherOwner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "another@test.com",
+                Email = "another@test.com"
+            };
+
+            database.Context.Users.AddRange(owner, anotherOwner);
+
+            DateTime now = DateTime.UtcNow;
+
+            Pet olderPet = new Pet
+            {
+                Name = "Buddy",
+                Species = "Dog",
+                Description = "A friendly dog looking for a home.",
+                Location = "Sofia",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id,
+                CreatedOn = now.AddDays(-5)
+            };
+
+            Pet newerPet = new Pet
+            {
+                Name = "Luna",
+                Species = "Cat",
+                Description = "A cat who has found a loving home.",
+                Location = "Plovdiv",
+                Status = PetStatus.Adopted,
+                OwnerId = owner.Id,
+                CreatedOn = now.AddDays(-1)
+            };
+
+            Pet anotherOwnersPet = new Pet
+            {
+                Name = "Max",
+                Species = "Dog",
+                Description = "Another owner's pet.",
+                Location = "Varna",
+                Status = PetStatus.Available,
+                OwnerId = anotherOwner.Id,
+                CreatedOn = now
+            };
+
+            database.Context.Pets.AddRange(
+                olderPet,
+                newerPet,
+                anotherOwnersPet);
+
+            await database.Context.SaveChangesAsync();
+
+            PetService service = new PetService(database.Context);
+
+            // Act
+            ServiceResult<IReadOnlyCollection<PetDto>> result = await service.GetByOwnerAsync(owner.Id);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(result.Data);
+            Assert.Equal(2, result.Data.Count);
+
+            PetDto[] pets = result.Data.ToArray();
+
+            Assert.Equal(newerPet.Id, pets[0].Id);
+            Assert.Equal("Luna", pets[0].Name);
+
+            Assert.Equal(olderPet.Id, pets[1].Id);
+            Assert.Equal("Buddy", pets[1].Name);
+
+            Assert.DoesNotContain(
+                pets,
+                p => p.Id == anotherOwnersPet.Id);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        public async Task GetByOwnerAsync_WhenOwnerIdIsInvalid_ShouldReturnUserNotAuthenticated(string? invalidOwnerId)
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            PetService service = new PetService(database.Context);
+
+            // Act
+            ServiceResult<IReadOnlyCollection<PetDto>> result = await service.GetByOwnerAsync(invalidOwnerId!);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+
+            Assert.Equal(
+                ServiceErrorKeys.UserNotAuthenticated,
+                result.ErrorKey);
+
+            Assert.Null(result.Data);
+        }
     }
 }
