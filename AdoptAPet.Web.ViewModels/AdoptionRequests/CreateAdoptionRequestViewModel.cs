@@ -5,7 +5,7 @@
     using static Common.EntityValidation.AdoptionRequest;
     public class CreateAdoptionRequestViewModel
     {
-        [Required]
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a valid pet.")]
         public int PetId { get; set; }
 
         [Required]

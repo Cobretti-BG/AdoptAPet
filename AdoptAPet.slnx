@@ -7,6 +7,7 @@
   <Project Path="AdoptAPet.Services.Core.Tests/AdoptAPet.Services.Core.Tests.csproj" Id="218e7ba7-08cf-4f25-8ff8-0e251c9923d6" />
   <Project Path="AdoptAPet.Services.Core/AdoptAPet.Services.Core.csproj" />
   <Project Path="AdoptAPet.Web.Infrastructure/AdoptAPet.Web.Infrastructure.csproj" Id="effded6f-feaa-4b3f-9d76-46c96ecd42e5" />
+  <Project Path="AdoptAPet.Web.Tests/AdoptAPet.Web.Tests.csproj" Id="badaae01-cca4-4669-b736-212ef16eacf9" />
   <Project Path="AdoptAPet.Web.ViewModels/AdoptAPet.Web.ViewModels.csproj" Id="8c5c0c91-d987-4175-a309-3b0640d9bbe0" />
   <Project Path="AdoptAPet.Web/AdoptAPet.Web.csproj" />
 </Solution>
