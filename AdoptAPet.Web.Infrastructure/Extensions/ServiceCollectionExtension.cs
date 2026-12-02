@@ -1,7 +1,11 @@
 ﻿namespace AdoptAPet.Web.Extensions
 {
+
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.DependencyInjection;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.EntityFrameworkCore;
+    
     using Data;
     using Data.Models;
     using Service.Contracts;

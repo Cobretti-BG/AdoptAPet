@@ -29,6 +29,8 @@
     <ProjectReference Include="..\AdoptAPet.GCommon\AdoptAPet.GCommon.csproj" />
     <ProjectReference Include="..\AdoptAPet.Services.Common\AdoptAPet.Services.Common.csproj" />
     <ProjectReference Include="..\AdoptAPet.Services.Core\AdoptAPet.Services.Core.csproj" />
+    <ProjectReference Include="..\AdoptAPet.Web.Infrastructure\AdoptAPet.Web.Infrastructure.csproj" />
+    <ProjectReference Include="..\AdoptAPet.Web.ViewModels\AdoptAPet.Web.ViewModels.csproj" />
   </ItemGroup>
 
 </Project>

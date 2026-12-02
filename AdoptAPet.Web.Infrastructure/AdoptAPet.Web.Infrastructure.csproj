@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\AdoptAPet.Data.Models\AdoptAPet.Data.Models.csproj" />
+		<ProjectReference Include="..\AdoptAPet.Data\AdoptAPet.Data.csproj" />
+		<ProjectReference Include="..\AdoptAPet.Services.Common\AdoptAPet.Services.Common.csproj" />
+		<ProjectReference Include="..\AdoptAPet.Services.Core\AdoptAPet.Services.Core.csproj" />
+		<PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.13" />
+		<PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.13" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.12" />
+	</ItemGroup>
+
+</Project>
