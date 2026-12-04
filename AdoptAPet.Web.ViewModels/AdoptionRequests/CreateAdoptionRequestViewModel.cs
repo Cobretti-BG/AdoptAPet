@@ -2,7 +2,7 @@
 {
     using System.ComponentModel.DataAnnotations;
     
-    using static Common.EntityValidation.AdoptionRequest;
+    using static Data.Common.EntityValidation.AdoptionRequest;
     public class CreateAdoptionRequestViewModel
     {
         [Range(1, int.MaxValue, ErrorMessage = "Please select a valid pet.")]

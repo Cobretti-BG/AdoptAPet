@@ -1,4 +1,4 @@
-﻿namespace AdoptAPet.Common
+﻿namespace AdoptAPet.Data.Common
 {
     public static class EntityValidation
     {

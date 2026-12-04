@@ -3,7 +3,7 @@
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-    using Data.Models;
+    using Models;
 
     using static Common.EntityValidation.AdoptionRequest;
     public class AdoptionRequestConfiguration

@@ -3,7 +3,7 @@
     using System.ComponentModel.DataAnnotations;
 
     using Data.Models.Enums;
-    using static Common.EntityValidation.Pet;
+    using static Data.Common.EntityValidation.Pet;
 
     using Validation;
     public class PetFormViewModel

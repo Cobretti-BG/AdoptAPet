@@ -1,14 +1,18 @@
 ﻿namespace AdoptAPet.Services.Core.Tests.Services
 {
-    using AdoptAPet.Common;
-    using AdoptAPet.Data;
-    using AdoptAPet.Data.Models;
-    using AdoptAPet.Data.Models.Enums;
-    using AdoptAPet.Service.DTOs;
-    using AdoptAPet.Service.Results;
-    using AdoptAPet.Service.Services;
-    using AdoptAPet.Services.Core.Tests.Helpers;
     using Microsoft.EntityFrameworkCore;
+    
+    using Data;
+    using Data.Models;
+    using Data.Models.Enums;
+    
+    using Common.DTOs;
+    using Common.Results;
+    using Common.Errors;
+    
+    using Core.Services;
+
+    using Helpers;
 
     public class PetServiceTests
     {

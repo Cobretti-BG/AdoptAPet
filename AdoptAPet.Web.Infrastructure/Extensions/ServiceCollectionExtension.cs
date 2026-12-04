@@ -1,6 +1,5 @@
-﻿namespace AdoptAPet.Web.Extensions
+﻿namespace AdoptAPet.Web.Infrastructure.Extensions
 {
-
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.AspNetCore.Identity;
@@ -8,8 +7,9 @@
     
     using Data;
     using Data.Models;
-    using Service.Contracts;
-    using Service.Services;
+
+    using Services.Common.Contracts;
+    using Services.Core.Services;
 
     public static class ServiceCollectionExtension
     {
@@ -34,6 +34,7 @@
             IConfiguration configuration)
         {
             services.AddDefaultIdentity<ApplicationUser>()
+                .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
 
             services.Configure<IdentityOptions>(

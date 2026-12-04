@@ -1,4 +1,4 @@
-﻿namespace AdoptAPet.Common
+﻿namespace AdoptAPet.GCommon
 {
     public static class ApplicationConstants
     {

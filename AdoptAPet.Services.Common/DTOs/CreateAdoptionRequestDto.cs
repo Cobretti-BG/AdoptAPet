@@ -1,4 +1,4 @@
-﻿namespace AdoptAPet.Service.DTOs
+﻿namespace AdoptAPet.Services.Common.DTOs
 {
     public class CreateAdoptionRequestDto
     {

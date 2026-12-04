@@ -5,12 +5,13 @@
     using Microsoft.AspNetCore.Authorization;
 
     using Data.Models.Enums;
-    using Service.Contracts;
-    using Service.DTOs;
-    using Common;
+
+    using Services.Common.Contracts;
+    using Services.Common.DTOs;
+    using Services.Common.Results;
+    using Services.Common.Errors;
 
     using ViewModels.Pets;
-    using AdoptAPet.Service.Results;
 
     public class PetsController : Controller
     {

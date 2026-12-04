@@ -1,4 +1,4 @@
-﻿namespace AdoptAPet.Service.Contracts
+﻿namespace AdoptAPet.Services.Common.Contracts
 {
     using DTOs;
     using Results;

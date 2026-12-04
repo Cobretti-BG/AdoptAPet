@@ -1,6 +1,7 @@
 ﻿namespace AdoptAPet.Web.ViewModels.AdoptionRequests
 {
     using System.ComponentModel.DataAnnotations;
+
     using Data.Models.Enums;
     public class AdoptionRequestViewModel
     {

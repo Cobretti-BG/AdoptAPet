@@ -4,7 +4,7 @@ namespace AdoptAPet.Web.Controllers
 
     using Microsoft.AspNetCore.Mvc;
 
-    using Web.Models;
+    using ViewModels;
     public class HomeController : Controller
     {
         public IActionResult Index()

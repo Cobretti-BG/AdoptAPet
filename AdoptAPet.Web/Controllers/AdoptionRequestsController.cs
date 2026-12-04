@@ -7,11 +7,10 @@
 
     using Data.Models.Enums;
 
-    using Service.Contracts;
-    using Service.DTOs;
-    using Service.Results;
-
-    using Common;
+    using Services.Common.Contracts;
+    using Services.Common.DTOs;
+    using Services.Common.Results;
+    using Services.Common.Errors;
 
     using ViewModels.AdoptionRequests;
 

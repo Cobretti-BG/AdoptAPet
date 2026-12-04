@@ -1,7 +1,7 @@
 ﻿
 namespace AdoptAPet.Web.Tests.Validation
 {
-    using AdoptAPet.Web.Validation;
+    using Web.ViewModels.Validation;
 
     public class HttpUrlAttributeTests
     {

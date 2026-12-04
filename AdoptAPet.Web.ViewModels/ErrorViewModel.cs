@@ -1,4 +1,4 @@
-namespace AdoptAPet.Web.Models
+namespace AdoptAPet.Web.ViewModels
 {
     public class ErrorViewModel
     {

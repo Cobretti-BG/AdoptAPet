@@ -3,7 +3,7 @@
     using Microsoft.Data.Sqlite;
     using Microsoft.EntityFrameworkCore;
 
-    using AdoptAPet.Data;
+    using Data;
     public sealed class TestDatabaseHelper : IDisposable
     {
         private readonly SqliteConnection connection;

@@ -1,5 +1,4 @@
-﻿
-namespace AdoptAPet.Common
+﻿namespace AdoptAPet.Services.Common.Errors
 {
     public static class ServiceErrorMessages
     {

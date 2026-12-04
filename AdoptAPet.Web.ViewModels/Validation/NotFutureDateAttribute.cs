@@ -1,5 +1,5 @@
 ﻿
-namespace AdoptAPet.Web.Validation
+namespace AdoptAPet.Web.ViewModels.Validation
 {
     using System.ComponentModel.DataAnnotations;
 

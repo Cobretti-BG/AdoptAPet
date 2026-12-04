@@ -1,5 +1,4 @@
-﻿
-namespace AdoptAPet.Service.Results
+﻿namespace AdoptAPet.Services.Common.Results
 {
     public class ServiceResult
     {

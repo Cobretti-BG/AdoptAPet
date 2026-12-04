@@ -1,10 +1,10 @@
-﻿namespace AdoptAPet.Service.Validators
+﻿namespace AdoptAPet.Services.Core.Validators
 {
     using Data.Models.Enums;
     
-    using DTOs;
+    using Common.DTOs;
 
-    using static Common.EntityValidation.Pet;
+    using static Data.Common.EntityValidation.Pet;
 
     internal static class PetInputValidator
     {

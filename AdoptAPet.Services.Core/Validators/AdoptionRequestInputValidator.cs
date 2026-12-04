@@ -1,8 +1,8 @@
-﻿namespace AdoptAPet.Service.Validators
+﻿namespace AdoptAPet.Services.Core.Validators
 {
-    using static Common.EntityValidation.AdoptionRequest;
+    using static Data.Common.EntityValidation.AdoptionRequest;
 
-    using DTOs;
+    using Common.DTOs;
 
     internal static class AdoptionRequestInputValidator
     {

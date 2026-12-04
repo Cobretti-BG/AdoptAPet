@@ -3,6 +3,7 @@
     using System.ComponentModel.DataAnnotations;
     
     using Data.Models.Enums;
+    
     using Web.ViewModels.Pets;
 
     public class PetFormViewModelTests

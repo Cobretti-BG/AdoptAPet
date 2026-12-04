@@ -1,19 +1,17 @@
-﻿namespace AdoptAPet.Service.Services
+﻿namespace AdoptAPet.Services.Core.Services
 {
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Storage;
 
-    using Common;
-
-    //Usings from the Data layer
     using Data;
     using Data.Models;
     using Data.Models.Enums;
 
-    //Usings from the service layer
-    using Contracts;
-    using DTOs;
-    using Results;
+    using Common.Contracts;
+    using Common.DTOs;
+    using Common.Results;
+    using Common.Errors;
+    
     using Validators;
 
     public class AdoptionRequestService : IAdoptionRequestService

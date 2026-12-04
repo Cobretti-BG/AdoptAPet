@@ -1,11 +1,8 @@
-using AdoptAPet.Data;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 namespace AdoptAPet.Web
 {
     using Microsoft.AspNetCore.Mvc;
 
-    using Extensions;
+    using Infrastructure.Extensions;
 
     public class Program
     {
