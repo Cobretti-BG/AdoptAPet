@@ -8,6 +8,8 @@
 
         Task<ServiceResult<IReadOnlyCollection<PetDto>>> GetAvailableAsync();
 
+        Task<ServiceResult<IReadOnlyCollection<PetDto>>> GetAllAsync();
+
         Task<ServiceResult<IReadOnlyCollection<PetDto>>> GetByOwnerAsync(string ownerId);
 
         Task<ServiceResult<int>> CreateAsync(CreatePetDto dto, string ownerId);

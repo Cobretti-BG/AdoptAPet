@@ -1,0 +1,62 @@
+﻿@using AdoptAPet.Services.Common.DTOs
+@model IReadOnlyCollection<PetDto>
+
+@{
+    ViewData["Title"] = "Manage Pets";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Manage Pets</h1>
+        <span class="badge bg-secondary">
+            Total: @Model.Count
+        </span>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No pets have been registered yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>Name</th>
+                        <th>Species</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pet in Model)
+                    {
+                        <tr>
+                            <td>@pet.Id</td>
+                            <td>@pet.Name</td>
+                            <td>@pet.Species</td>
+                            <td>@pet.Location</td>
+                            <td>@pet.Status</td>
+                            <td>@pet.CreatedOn.ToString("dd.MM.yyyy")</td>
+                            <td>
+                                <a asp-area=""
+                                   asp-controller="Pets"
+                                   asp-action="Details"
+                                   asp-route-id="@pet.Id"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Details
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

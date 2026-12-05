@@ -35,6 +35,7 @@
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
                         <li class="nav-item">
                             <a class="nav-link"
+                               asp-area=""
                                asp-controller="Home"
                                asp-action="Index">
                                 Home
@@ -43,6 +44,7 @@
 
                         <li class="nav-item">
                             <a class="nav-link"
+                               asp-area=""
                                asp-controller="Pets"
                                asp-action="Index">
                                 Browse Pets
@@ -53,6 +55,7 @@
                         {
                             <li class="nav-item">
                                 <a class="nav-link"
+                                   asp-area=""
                                    asp-controller="Pets"
                                    asp-action="MyPets">
                                     My Pets
@@ -61,12 +64,27 @@
 
                             <li class="nav-item">
                                 <a class="nav-link"
+                                   asp-area=""
                                    asp-controller="AdoptionRequests"
                                    asp-action="MyRequests">
                                     My Adoption Requests
                                 </a>
                             </li>
                         }
+                        
+                        @if (User.Identity?.IsAuthenticated == true &&
+                             User.IsInRole(ApplicationRoles.Administrator))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-area="Admin"
+                                   asp-controller="Home"
+                                   asp-action="Index">
+                                    Administration
+                                </a>
+                            </li>
+                        }
+
                     </ul>
 
                     <div class="navbar-auth">

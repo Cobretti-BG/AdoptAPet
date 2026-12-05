@@ -13,6 +13,7 @@
     using Core.Services;
 
     using Helpers;
+    using AdoptAPet.Services.Common.Contracts;
 
     public class PetServiceTests
     {
@@ -668,5 +669,96 @@
 
             Assert.Null(result.Data);
         }
+
+        [Fact]
+        public async Task GetAllAsync_WhenPetsExist_ShouldReturnAllStatusesAndOwnersOrderedByNewest()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+            await using ApplicationDbContext context = database.CreateContext();
+
+            ApplicationUser owner1 = new ApplicationUser
+            {
+                Id = "owner-1",
+                UserName = "owner1@test.com",
+                Email = "owner1@test.com"
+            };
+
+            ApplicationUser owner2 = new ApplicationUser
+            {
+                Id = "owner-2",
+                UserName = "owner2@test.com",
+                Email = "owner2@test.com"
+            };
+
+            context.Users.AddRange(owner1, owner2);
+            await context.SaveChangesAsync();
+
+            Pet olderPet = new Pet
+            {
+                Name = "Max",
+                Species = "Dog",
+                Description = "Friendly dog",
+                Location = "Sofia",
+                OwnerId = "owner-1",
+                Status = PetStatus.Available,
+                CreatedOn = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+            };
+
+            Pet newerPet = new Pet
+            {
+                Name = "Luna",
+                Species = "Cat",
+                Description = "Friendly cat",
+                Location = "Plovdiv",
+                OwnerId = "owner-2",
+                Status = PetStatus.Adopted,
+                CreatedOn = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc)
+            };
+
+            context.Pets.AddRange(olderPet, newerPet);
+            await context.SaveChangesAsync();
+
+            IPetService service = new PetService(context);
+
+            // Act
+            ServiceResult<IReadOnlyCollection<PetDto>> result = await service.GetAllAsync();
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(result.Data);
+
+            Assert.Equal(2, result.Data.Count);
+
+            var pets = result.Data.ToList();
+
+            Assert.Equal(newerPet.Id, pets[0].Id);
+            Assert.Equal(olderPet.Id, pets[1].Id);
+
+            Assert.Equal(PetStatus.Adopted, pets[0].Status);
+            Assert.Equal(PetStatus.Available, pets[1].Status);
+
+            Assert.Equal("owner-2", pets[0].OwnerId);
+            Assert.Equal("owner-1", pets[1].OwnerId);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_WhenNoPetsExist_ShouldReturnEmptyCollection()
+        {
+            // Arrange
+            using var database = new TestDatabaseHelper();
+            await using var context = database.CreateContext();
+
+            PetService service = new PetService(context);
+
+            // Act
+            ServiceResult<IReadOnlyCollection<PetDto>> result = await service.GetAllAsync();
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(result.Data);
+            Assert.Empty(result.Data);
+        }
+
     }
 }

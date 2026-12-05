@@ -1,16 +1,33 @@
-﻿
-@{
+﻿@{
     ViewData["Title"] = "Admin Dashboard";
 }
 
 <div class="container mt-4">
-    <h1>Administration Dashboard</h1>
+    <h1 class="mb-4">Administration Dashboard</h1>
 
     <p class="lead">
         Welcome to the Adopt-A-Pet administration area.
     </p>
 
-    <div class="alert alert-info">
-        Administrative tools will be added here.
+    <div class="row mt-4">
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Manage Pets</h5>
+
+                    <p class="card-text">
+                        Review all registered pets, including
+                        available and adopted animals.
+                    </p>
+
+                    <a asp-area="Admin"
+                       asp-controller="Pets"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Manage Pets
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
 </div>

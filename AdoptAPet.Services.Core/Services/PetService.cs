@@ -57,6 +57,21 @@
                 .Success(petDtos);
         }
 
+        public async Task<ServiceResult<IReadOnlyCollection<PetDto>>> GetAllAsync()
+        {
+            IReadOnlyCollection<Pet> pets = await context.Pets
+                .AsNoTracking()
+                .OrderByDescending(p => p.CreatedOn)
+                .ToListAsync();
+
+            IReadOnlyCollection<PetDto> petDtos = pets
+                .Select(MapToDto)
+                .ToList();
+
+            return ServiceResult<IReadOnlyCollection<PetDto>>
+                .Success(petDtos);
+        }
+
         public async Task<ServiceResult<IReadOnlyCollection<PetDto>>> GetByOwnerAsync(string ownerId)
         {
 
