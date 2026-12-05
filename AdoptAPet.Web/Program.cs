@@ -3,10 +3,11 @@ namespace AdoptAPet.Web
     using Microsoft.AspNetCore.Mvc;
 
     using Infrastructure.Extensions;
+    using Infrastructure.Seeding;
 
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -46,11 +47,26 @@ namespace AdoptAPet.Web
             app.MapStaticAssets();
 
             app.MapControllerRoute(
+                name: "areas",
+                pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
+
+            app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")
                 .WithStaticAssets();
+
             app.MapRazorPages()
                .WithStaticAssets();
+
+            // Initialize Identity roles in the application database.
+            // Integration tests initialize their own isolated database.
+
+            if (!app.Environment.IsEnvironment("Testing"))
+            {
+                await IdentityRoleSeeder.SeedRolesAsync(app.Services);
+
+                await IdentityAdminSeeder.SeedAdminAsync(app.Services, app.Configuration);
+            }
 
             app.Run();
         }

@@ -33,4 +33,8 @@
     <ProjectReference Include="..\AdoptAPet.Web.ViewModels\AdoptAPet.Web.ViewModels.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Areas\Admin\Models\" />
+  </ItemGroup>
+
 </Project>

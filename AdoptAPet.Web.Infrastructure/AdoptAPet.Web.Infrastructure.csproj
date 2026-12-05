@@ -13,6 +13,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\AdoptAPet.Data.Models\AdoptAPet.Data.Models.csproj" />
 		<ProjectReference Include="..\AdoptAPet.Data\AdoptAPet.Data.csproj" />
+		<ProjectReference Include="..\AdoptAPet.GCommon\AdoptAPet.GCommon.csproj" />
 		<ProjectReference Include="..\AdoptAPet.Services.Common\AdoptAPet.Services.Common.csproj" />
 		<ProjectReference Include="..\AdoptAPet.Services.Core\AdoptAPet.Services.Core.csproj" />
 		<PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.13" />

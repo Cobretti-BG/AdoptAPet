@@ -1,16 +1,18 @@
 ﻿namespace AdoptAPet.IntegrationTests.Authentication
 {
-    using System.Security.Claims;
-    using System.Text.Encodings.Web;
-
     using Microsoft.AspNetCore.Authentication;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    
+    using System.Security.Claims;
+    using System.Text.Encodings.Web;
+    
+    using GCommon;
 
     public class TestAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions>
     {
         public const string SchemeName = "TestScheme";
-
+        public const string AdminSchemeName = "TestAdminScheme";
         public TestAuthHandler(
             IOptionsMonitor<AuthenticationSchemeOptions> options,
             ILoggerFactory logger,
@@ -21,12 +23,19 @@
 
         protected override Task<AuthenticateResult> HandleAuthenticateAsync()
         {
-            Claim[] claims =
-            {
-                new Claim(ClaimTypes.NameIdentifier, "integration-test-user"),
 
-                new Claim(ClaimTypes.Name, "integration-test-user@example.com")
-            };
+            List<Claim> claims =
+            [
+                new Claim(ClaimTypes.NameIdentifier,"integration-test-user"),
+
+                new Claim(ClaimTypes.Name,"integration-test-user@example.com")
+            ];
+
+            // Only the administrator test scheme receives this role.
+            if (Scheme.Name == AdminSchemeName)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, ApplicationRoles.Administrator));
+            }
 
             ClaimsIdentity identity = new ClaimsIdentity(claims, SchemeName);
 
