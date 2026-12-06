@@ -982,6 +982,129 @@
             Assert.Equal("Luna", result.Data.Items.Single().Name);
             Assert.Equal(1, result.Data.TotalCount);
         }
-    
+
+        [Fact]
+        public async Task SearchAvailableAsync_ShouldReturnOnlyAvailablePets()
+        {
+            // Arrange
+            using var database = new TestDatabaseHelper();
+            await using var context = database.CreateContext();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = "public-search-owner",
+                UserName = "publicsearch@test.com",
+                Email = "publicsearch@test.com"
+            };
+
+            context.Users.Add(owner);
+            await context.SaveChangesAsync();
+
+            context.Pets.AddRange(
+                new Pet
+                {
+                    Name = "Luna",
+                    Species = "Cat",
+                    Description = "Friendly cat",
+                    Location = "Varna",
+                    Gender = PetGender.Female,
+                    Status = PetStatus.Available,
+                    OwnerId = owner.Id,
+                    CreatedOn = DateTime.UtcNow
+                },
+                new Pet
+                {
+                    Name = "Max",
+                    Species = "Dog",
+                    Description = "Friendly dog",
+                    Location = "Sofia",
+                    Gender = PetGender.Male,
+                    Status = PetStatus.Adopted,
+                    OwnerId = owner.Id,
+                    CreatedOn = DateTime.UtcNow
+                });
+
+            await context.SaveChangesAsync();
+
+            PetService service = new PetService(context);
+
+            // Act
+            var result = await service.SearchAvailableAsync(new PetSearchQueryDto());
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(result.Data);
+
+            Assert.Single(result.Data.Items);
+            Assert.Equal("Luna", result.Data.Items.Single().Name);
+            Assert.Equal(1, result.Data.TotalCount);
+        }
+
+        [Fact]
+        public async Task SearchAvailableAsync_WhenAdoptedStatusRequested_ShouldIgnoreStatusFilter()
+        {
+            // Arrange
+            using var database = new TestDatabaseHelper();
+            await using var context = database.CreateContext();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = "status-override-owner",
+                UserName = "statusoverride@test.com",
+                Email = "statusoverride@test.com"
+            };
+
+            context.Users.Add(owner);
+            await context.SaveChangesAsync();
+
+            context.Pets.AddRange(
+                new Pet
+                {
+                    Name = "Bella",
+                    Species = "Cat",
+                    Description = "Friendly cat",
+                    Location = "Plovdiv",
+                    Gender = PetGender.Female,
+                    Status = PetStatus.Available,
+                    OwnerId = owner.Id,
+                    CreatedOn = DateTime.UtcNow
+                },
+                new Pet
+                {
+                    Name = "Rocky",
+                    Species = "Dog",
+                    Description = "Friendly dog",
+                    Location = "Plovdiv",
+                    Gender = PetGender.Male,
+                    Status = PetStatus.Adopted,
+                    OwnerId = owner.Id,
+                    CreatedOn = DateTime.UtcNow
+                });
+
+            await context.SaveChangesAsync();
+
+            PetService service = new PetService(context);
+
+            PetSearchQueryDto query = new PetSearchQueryDto
+            {
+                Status = PetStatus.Adopted
+            };
+
+            // Act
+            ServiceResult<PagedResult<PetDto>> result = await service.SearchAvailableAsync(query);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(result.Data);
+
+            Assert.Single(result.Data.Items);
+
+            Assert.Equal(
+                PetStatus.Available,
+                result.Data.Items.Single().Status);
+
+            Assert.Equal("Bella", result.Data.Items.Single().Name);
+        }
+
     }
 }

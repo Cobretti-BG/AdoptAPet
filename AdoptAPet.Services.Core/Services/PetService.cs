@@ -72,7 +72,18 @@
                 .Success(petDtos);
         }
 
-        public async Task<ServiceResult<PagedResult<PetDto>>> SearchAsync(PetSearchQueryDto query)
+        public Task<ServiceResult<PagedResult<PetDto>>> SearchAsync(PetSearchQueryDto query)
+        {
+            return SearchInternalAsync(query, availableOnly: false);
+        }
+
+        public Task<ServiceResult<PagedResult<PetDto>>> SearchAvailableAsync(
+            PetSearchQueryDto query)
+        {
+            return SearchInternalAsync(query, availableOnly: true);
+        }
+
+        private async Task<ServiceResult<PagedResult<PetDto>>> SearchInternalAsync(PetSearchQueryDto query, bool availableOnly)
         {
             query ??= new PetSearchQueryDto();
 
@@ -81,6 +92,11 @@
 
             IQueryable<Pet> petsQuery = context.Pets
                 .AsNoTracking();
+
+            if (availableOnly)
+            {
+                petsQuery = petsQuery.Where(p => p.Status == PetStatus.Available);
+            }
 
             // Search by name, species or breed.
             if (!string.IsNullOrWhiteSpace(query.SearchTerm))
@@ -98,29 +114,25 @@
             {
                 string location = query.Location.Trim();
 
-                petsQuery = petsQuery.Where(p =>
-                    p.Location.Contains(location));
+                petsQuery = petsQuery.Where(p => p.Location.Contains(location));
             }
 
             // Filter by gender.
             if (query.Gender.HasValue)
             {
-                petsQuery = petsQuery.Where(p =>
-                    p.Gender == query.Gender.Value);
+                petsQuery = petsQuery.Where(p => p.Gender == query.Gender.Value);
             }
 
             // Filter by adoption status.
-            if (query.Status.HasValue)
+            if (!availableOnly && query.Status.HasValue)
             {
-                petsQuery = petsQuery.Where(p =>
-                    p.Status == query.Status.Value);
+                petsQuery = petsQuery.Where(p => p.Status == query.Status.Value);
             }
 
             // Count matches before applying pagination.
             int totalCount = await petsQuery.CountAsync();
 
-            int totalPages = (int)Math.Ceiling(
-                (double)totalCount / pageSize);
+            int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
 
             // Keep the requested page within the available range.
             pageNumber = Math.Min(pageNumber, Math.Max(totalPages, 1));

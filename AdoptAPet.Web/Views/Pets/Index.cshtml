@@ -1,8 +1,87 @@
-﻿@model IEnumerable<PetListingViewModel>
+﻿@model PetSearchViewModel
 
 @{
     ViewData["Title"] = "Pets available for adoption";
 }
+
+<form asp-area=""
+      asp-controller="Pets"
+      asp-action="Index"
+      method="get"
+      class="card shadow-sm mb-4">
+
+    <div class="card-body">
+        <h5 class="card-title mb-3">Find Your New Friend</h5>
+
+        <div class="row g-3">
+            <div class="col-md-5">
+                <label for="searchTerm" class="form-label">
+                    Search Pets
+                </label>
+
+                <input type="text"
+                       id="searchTerm"
+                       name="SearchTerm"
+                       value="@Model.Filters.SearchTerm"
+                       class="form-control"
+                       placeholder="Name, species or breed" />
+            </div>
+
+            <div class="col-md-4">
+                <label for="location" class="form-label">
+                    City / Location
+                </label>
+
+                <input type="text"
+                       id="location"
+                       name="Location"
+                       value="@Model.Filters.Location"
+                       class="form-control"
+                       placeholder="e.g. Sofia, Varna, Plovdiv" />
+            </div>
+
+            <div class="col-md-3">
+                <label for="gender" class="form-label">
+                    Gender
+                </label>
+
+                <select id="gender"
+                        name="Gender"
+                        class="form-select">
+
+                    <option value="">All genders</option>
+
+                    <option value="@PetGender.Male"
+                            selected="@(Model.Filters.Gender == PetGender.Male)">
+                        Male
+                    </option>
+
+                    <option value="@PetGender.Female"
+                            selected="@(Model.Filters.Gender == PetGender.Female)">
+                        Female
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <input type="hidden"
+               name="PageSize"
+               value="@Model.Pets.PageSize" />
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-area=""
+               asp-controller="Pets"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+                Clear Filters
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                Search Pets
+            </button>
+        </div>
+    </div>
+</form>
 
 <div class="container py-4">
     <div class="d-flex flex-column flex-sm-row justify-content-between
@@ -22,7 +101,7 @@
         }
     </div>
 
-    @if (!Model.Any())
+    @if (!Model.Pets.Items.Any())
     {
         <div class="empty-state text-center p-4 p-md-5">
             <div class="empty-state-icon mb-3" aria-hidden="true">🐾</div>
@@ -47,7 +126,7 @@
     else
     {
         <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-            @foreach (PetListingViewModel pet in Model)
+            @foreach (PetListingViewModel pet in Model.Pets.Items)
             {
                 <div class="col">
                     <div class="card pet-card h-100 shadow-sm">
@@ -101,6 +180,86 @@
                     </div>
                 </div>
             }
+            
+            
+
         </div>
+        @if (Model.Pets.TotalPages > 1)
+            {
+                <nav aria-label="Pet listing pagination" class="d-flex justify-content-center mt-4">
+
+                <ul class="pagination mb-0 ps-0">
+            
+                        @* Previous page *@
+                        @if (Model.Pets.HasPreviousPage)
+                        {
+                            <li class="page-item">
+                                <a class="page-link"
+                                   asp-area=""
+                                   asp-controller="Pets"
+                                   asp-action="Index"
+                                   asp-route-SearchTerm="@Model.Filters.SearchTerm"
+                                   asp-route-Location="@Model.Filters.Location"
+                                   asp-route-Gender="@Model.Filters.Gender"
+                                   asp-route-PageNumber="@(Model.Pets.PageNumber - 1)"
+                                   asp-route-PageSize="@Model.Pets.PageSize">
+                                    Previous
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">Previous</span>
+                            </li>
+                        }
+            
+                        @* Numbered pages *@
+                        @for (int pageNumber = 1; pageNumber <= Model.Pets.TotalPages; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.Pets.PageNumber ? "active" : "")">
+                                <a class="page-link"
+                                   asp-area=""
+                                   asp-controller="Pets"
+                                   asp-action="Index"
+                                   asp-route-SearchTerm="@Model.Filters.SearchTerm"
+                                   asp-route-Location="@Model.Filters.Location"
+                                   asp-route-Gender="@Model.Filters.Gender"
+                                   asp-route-PageNumber="@pageNumber"
+                                   asp-route-PageSize="@Model.Pets.PageSize"
+                                   aria-current="@(pageNumber == Model.Pets.PageNumber ? "page" : null)">
+                                    @pageNumber
+                                </a>
+                            </li>
+                        }
+            
+                        @* Next page *@
+                        @if (Model.Pets.HasNextPage)
+                        {
+                            <li class="page-item">
+                                <a class="page-link"
+                                   asp-area=""
+                                   asp-controller="Pets"
+                                   asp-action="Index"
+                                   asp-route-SearchTerm="@Model.Filters.SearchTerm"
+                                   asp-route-Location="@Model.Filters.Location"
+                                   asp-route-Gender="@Model.Filters.Gender"
+                                   asp-route-PageNumber="@(Model.Pets.PageNumber + 1)"
+                                   asp-route-PageSize="@Model.Pets.PageSize">
+                                    Next
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">Next</span>
+                            </li>
+                        }
+            
+                    </ul>
+                </nav>
+            }
     }
+    <br />
 </div>

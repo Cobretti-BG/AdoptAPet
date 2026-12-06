@@ -12,6 +12,8 @@
 
         Task<ServiceResult<PagedResult<PetDto>>> SearchAsync(PetSearchQueryDto query);
 
+        Task<ServiceResult<PagedResult<PetDto>>> SearchAvailableAsync(PetSearchQueryDto query);
+
         Task<ServiceResult<IReadOnlyCollection<PetDto>>> GetByOwnerAsync(string ownerId);
 
         Task<ServiceResult<int>> CreateAsync(CreatePetDto dto, string ownerId);

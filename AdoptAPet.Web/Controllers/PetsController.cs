@@ -24,18 +24,17 @@
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index([FromQuery] PetSearchQueryDto query)
         {
-            ServiceResult<IReadOnlyCollection<PetDto>> result =
-                await petService.GetAvailableAsync();
+            query.PageSize = 9;
+            ServiceResult<PagedResult<PetDto>> result = await petService.SearchAvailableAsync(query);
 
             if (!result.IsSuccess || result.Data == null)
             {
                 return View("Error");
             }
 
-            IEnumerable<PetListingViewModel> model =
-                result.Data.Select(pet => new PetListingViewModel
+            List<PetListingViewModel> petListings = result.Data.Items.Select(pet => new PetListingViewModel
                 {
                     Id = pet.Id,
                     Name = pet.Name,
@@ -45,7 +44,22 @@
                     DateOfBirth = pet.DateOfBirth,
                     Location = pet.Location,
                     ImageUrl = pet.ImageUrl
-                });
+                }).ToList();
+
+            PetSearchViewModel model = new PetSearchViewModel
+            {
+                Filters = query,
+                Pets = new PagedResult<PetListingViewModel>
+                {
+                    Items = petListings,
+                    TotalCount = result.Data.TotalCount,
+                    PageNumber = result.Data.PageNumber,
+                    PageSize = result.Data.PageSize
+                }
+            };
+
+            model.Filters.PageNumber = result.Data.PageNumber;
+            model.Filters.PageSize = result.Data.PageSize;
 
             return View(model);
         }
