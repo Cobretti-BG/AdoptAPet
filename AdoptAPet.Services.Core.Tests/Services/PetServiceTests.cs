@@ -14,6 +14,7 @@
 
     using Helpers;
     using AdoptAPet.Services.Common.Contracts;
+    using Microsoft.AspNetCore.Mvc.RazorPages;
 
     public class PetServiceTests
     {
@@ -760,5 +761,227 @@
             Assert.Empty(result.Data);
         }
 
+        [Fact]
+        public async Task SearchAsync_WhenSearchingByName_ShouldReturnMatchingPets()
+        {
+            // Arrange
+            using var database = new TestDatabaseHelper();
+            await using var context = database.CreateContext();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = "search-owner",
+                UserName = "searchowner@test.com",
+                Email = "searchowner@test.com"
+            };
+
+            context.Users.Add(owner);
+            await context.SaveChangesAsync();
+
+            context.Pets.AddRange(
+                new Pet
+                {
+                    Name = "Luna",
+                    Species = "Cat",
+                    Description = "Friendly cat",
+                    Location = "Sofia",
+                    OwnerId = owner.Id,
+                    Status = PetStatus.Available,
+                    CreatedOn = DateTime.UtcNow
+                },
+                new Pet
+                {
+                    Name = "Max",
+                    Species = "Dog",
+                    Description = "Friendly dog",
+                    Location = "Plovdiv",
+                    OwnerId = owner.Id,
+                    Status = PetStatus.Available,
+                    CreatedOn = DateTime.UtcNow
+                });
+
+            await context.SaveChangesAsync();
+
+            PetService service = new PetService(context);
+
+            PetSearchQueryDto query = new PetSearchQueryDto
+            {
+                SearchTerm = "Luna"
+            };
+
+            // Act
+            ServiceResult<PagedResult<PetDto>> result = await service.SearchAsync(query);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(result.Data);
+
+            Assert.Single(result.Data.Items);
+            Assert.Equal("Luna", result.Data.Items.Single().Name);
+            Assert.Equal(1, result.Data.TotalCount);
+        }
+
+        [Fact]
+        public async Task SearchAsync_WhenPaginated_ShouldReturnCorrectPage()
+        {
+            // Arrange
+            using var database = new TestDatabaseHelper();
+            await using var context = database.CreateContext();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = "pagination-owner",
+                UserName = "paginationowner@test.com",
+                Email = "paginationowner@test.com"
+            };
+
+            context.Users.Add(owner);
+            await context.SaveChangesAsync();
+
+            DateTime baseDate = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+            for (int i = 1; i <= 15; i++)
+            {
+                context.Pets.Add(new Pet
+                {
+                    Name = $"Pet {i}",
+                    Species = "Dog",
+                    Description = "Friendly dog",
+                    Location = "Sofia",
+                    OwnerId = owner.Id,
+                    Status = PetStatus.Available,
+                    CreatedOn = baseDate.AddDays(i)
+                });
+            }
+
+            await context.SaveChangesAsync();
+
+            PetService service = new PetService(context);
+
+            PetSearchQueryDto query = new PetSearchQueryDto
+            {
+                PageNumber = 2,
+                PageSize = 10
+            };
+
+            // Act
+            ServiceResult<PagedResult<PetDto>> result = await service.SearchAsync(query);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(result.Data);
+
+            Assert.Equal(15, result.Data.TotalCount);
+            Assert.Equal(2, result.Data.TotalPages);
+            Assert.Equal(2, result.Data.PageNumber);
+            Assert.Equal(10, result.Data.PageSize);
+
+            Assert.Equal(5, result.Data.Items.Count);
+
+            Assert.Equal(
+                new[] { "Pet 5", "Pet 4", "Pet 3", "Pet 2", "Pet 1" },
+                result.Data.Items.Select(p => p.Name));
+        }
+
+        [Fact]
+        public async Task SearchAsync_WithCombinedFilters_ShouldReturnOnlyMatchingPets()
+        {
+            // Arrange
+            using var database = new TestDatabaseHelper();
+            await using var context = database.CreateContext();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = "filter-owner",
+                UserName = "filterowner@test.com",
+                Email = "filterowner@test.com"
+            };
+
+            context.Users.Add(owner);
+            await context.SaveChangesAsync();
+
+            DateTime createdOn = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+            context.Pets.AddRange(
+                new Pet
+                {
+                    Name = "Luna",
+                    Species = "Cat",
+                    Gender = PetGender.Female,
+                    Status = PetStatus.Available,
+                    Location = "Sofia",
+                    Description = "Friendly cat",
+                    OwnerId = owner.Id,
+                    CreatedOn = createdOn
+                },
+                new Pet
+                {
+                    Name = "Max",
+                    Species = "Cat",
+                    Gender = PetGender.Male,
+                    Status = PetStatus.Available,
+                    Location = "Sofia",
+                    Description = "Friendly cat",
+                    OwnerId = owner.Id,
+                    CreatedOn = createdOn
+                },
+                new Pet
+                {
+                    Name = "Mia",
+                    Species = "Cat",
+                    Gender = PetGender.Female,
+                    Status = PetStatus.Adopted,
+                    Location = "Sofia",
+                    Description = "Friendly cat",
+                    OwnerId = owner.Id,
+                    CreatedOn = createdOn
+                },
+                new Pet
+                {
+                    Name = "Bella",
+                    Species = "Cat",
+                    Gender = PetGender.Female,
+                    Status = PetStatus.Available,
+                    Location = "Plovdiv",
+                    Description = "Friendly cat",
+                    OwnerId = owner.Id,
+                    CreatedOn = createdOn
+                },
+                new Pet
+                {
+                    Name = "Roxy",
+                    Species = "Dog",
+                    Gender = PetGender.Female,
+                    Status = PetStatus.Available,
+                    Location = "Sofia",
+                    Description = "Friendly dog",
+                    OwnerId = owner.Id,
+                    CreatedOn = createdOn
+                });
+
+            await context.SaveChangesAsync();
+
+            PetService service = new PetService(context);
+
+            PetSearchQueryDto query = new PetSearchQueryDto
+            {
+                SearchTerm = "Cat",
+                Location = "Sofia",
+                Gender = PetGender.Female,
+                Status = PetStatus.Available
+            };
+
+            // Act
+            ServiceResult<PagedResult<PetDto>> result = await service.SearchAsync(query);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(result.Data);
+
+            Assert.Single(result.Data.Items);
+            Assert.Equal("Luna", result.Data.Items.Single().Name);
+            Assert.Equal(1, result.Data.TotalCount);
+        }
+    
     }
 }

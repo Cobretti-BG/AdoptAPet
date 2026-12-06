@@ -10,6 +10,8 @@
 
         Task<ServiceResult<IReadOnlyCollection<PetDto>>> GetAllAsync();
 
+        Task<ServiceResult<PagedResult<PetDto>>> SearchAsync(PetSearchQueryDto query);
+
         Task<ServiceResult<IReadOnlyCollection<PetDto>>> GetByOwnerAsync(string ownerId);
 
         Task<ServiceResult<int>> CreateAsync(CreatePetDto dto, string ownerId);

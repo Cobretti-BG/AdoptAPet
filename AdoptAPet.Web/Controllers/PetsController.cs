@@ -6,11 +6,12 @@
 
     using Data.Models.Enums;
 
-    using Services.Common.Contracts;
     using Services.Common.DTOs;
+    using Services.Common.Contracts;
     using Services.Common.Results;
     using Services.Common.Errors;
 
+    using ViewModels.Admin;
     using ViewModels.Pets;
 
     public class PetsController : Controller
@@ -22,18 +23,19 @@
             this.petService = petService;
         }
 
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
-            ServiceResult<IReadOnlyCollection<PetDto>> result = await petService.GetAvailableAsync();
+            ServiceResult<IReadOnlyCollection<PetDto>> result =
+                await petService.GetAvailableAsync();
 
             if (!result.IsSuccess || result.Data == null)
             {
-                Response.StatusCode = StatusCodes.Status500InternalServerError;
                 return View("Error");
             }
 
-            IEnumerable<PetListingViewModel> pets = result.Data
-                .Select(pet => new PetListingViewModel
+            IEnumerable<PetListingViewModel> model =
+                result.Data.Select(pet => new PetListingViewModel
                 {
                     Id = pet.Id,
                     Name = pet.Name,
@@ -43,10 +45,9 @@
                     DateOfBirth = pet.DateOfBirth,
                     Location = pet.Location,
                     ImageUrl = pet.ImageUrl
-                })
-                .ToList();
+                });
 
-            return View(pets);
+            return View(model);
         }
 
         [Authorize]
@@ -82,7 +83,7 @@
 
             return View(viewModels);
         }
-
+        
         public async Task<IActionResult> Details(int id)
         {
             if (id <= 0)
@@ -117,7 +118,6 @@
 
             return View(viewModel);
         }
-
 
         [Authorize]
         [HttpGet]

@@ -1,13 +1,13 @@
 ﻿
 namespace AdoptAPet.Web.Areas.Admin.Controllers
 {
+    using AdoptAPet.Services.Common.DTOs;
+    using AdoptAPet.Services.Common.Results;
+    using AdoptAPet.Web.ViewModels.Admin;
+    using GCommon;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-
     using Services.Common.Contracts;
-    using GCommon;
-    using AdoptAPet.Services.Common.Results;
-    using AdoptAPet.Services.Common.DTOs;
 
     [Area("Admin")]
     [Authorize(Roles = ApplicationRoles.Administrator)]
@@ -21,16 +21,26 @@ namespace AdoptAPet.Web.Areas.Admin.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index([FromQuery] PetSearchQueryDto query)
         {
-            ServiceResult<IReadOnlyCollection<PetDto>> result = await petService.GetAllAsync();
+            ServiceResult<PagedResult<PetDto>> result = await petService.SearchAsync(query);
 
-            if (!result.IsSuccess)
+            if (!result.IsSuccess || result.Data == null)
             {
                 return View("Error");
             }
 
-            return View(result.Data);
+            AdminPetsIndexViewModel model = new AdminPetsIndexViewModel
+            {
+                Filters = query,
+                Pets = result.Data
+            };
+
+            // Preserve normalized pagination settings.
+            model.Filters.PageNumber = result.Data.PageNumber;
+            model.Filters.PageSize = result.Data.PageSize;
+
+            return View(model);
         }
     }
 }

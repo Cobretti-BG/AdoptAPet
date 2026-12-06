@@ -72,6 +72,78 @@
                 .Success(petDtos);
         }
 
+        public async Task<ServiceResult<PagedResult<PetDto>>> SearchAsync(PetSearchQueryDto query)
+        {
+            query ??= new PetSearchQueryDto();
+
+            int pageSize = Math.Clamp(query.PageSize, 1, 50);
+            int pageNumber = Math.Max(query.PageNumber, 1);
+
+            IQueryable<Pet> petsQuery = context.Pets
+                .AsNoTracking();
+
+            // Search by name, species or breed.
+            if (!string.IsNullOrWhiteSpace(query.SearchTerm))
+            {
+                string searchTerm = query.SearchTerm.Trim();
+
+                petsQuery = petsQuery.Where(p =>
+                    (p.Name != null && p.Name.Contains(searchTerm)) ||
+                    p.Species.Contains(searchTerm) ||
+                    (p.Breed != null && p.Breed.Contains(searchTerm)));
+            }
+
+            // Filter by location.
+            if (!string.IsNullOrWhiteSpace(query.Location))
+            {
+                string location = query.Location.Trim();
+
+                petsQuery = petsQuery.Where(p =>
+                    p.Location.Contains(location));
+            }
+
+            // Filter by gender.
+            if (query.Gender.HasValue)
+            {
+                petsQuery = petsQuery.Where(p =>
+                    p.Gender == query.Gender.Value);
+            }
+
+            // Filter by adoption status.
+            if (query.Status.HasValue)
+            {
+                petsQuery = petsQuery.Where(p =>
+                    p.Status == query.Status.Value);
+            }
+
+            // Count matches before applying pagination.
+            int totalCount = await petsQuery.CountAsync();
+
+            int totalPages = (int)Math.Ceiling(
+                (double)totalCount / pageSize);
+
+            // Keep the requested page within the available range.
+            pageNumber = Math.Min(pageNumber, Math.Max(totalPages, 1));
+
+            List<Pet> pets = await petsQuery
+                .OrderByDescending(p => p.CreatedOn)
+                .ThenByDescending(p => p.Id)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            PagedResult<PetDto> pagedResult = new PagedResult<PetDto>
+            {
+                Items = pets.Select(MapToDto).ToList(),
+                TotalCount = totalCount,
+                PageNumber = pageNumber,
+                PageSize = pageSize
+            };
+
+            return ServiceResult<PagedResult<PetDto>>
+                .Success(pagedResult);
+        }
+
         public async Task<ServiceResult<IReadOnlyCollection<PetDto>>> GetByOwnerAsync(string ownerId)
         {
 

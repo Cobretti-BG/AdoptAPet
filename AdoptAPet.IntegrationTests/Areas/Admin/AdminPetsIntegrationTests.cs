@@ -1,5 +1,4 @@
-﻿
-namespace AdoptAPet.IntegrationTests.Areas.Admin
+﻿namespace AdoptAPet.IntegrationTests.Areas.Admin
 {
     using System.Net;
 
