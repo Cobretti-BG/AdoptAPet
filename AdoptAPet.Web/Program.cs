@@ -1,9 +1,9 @@
 namespace AdoptAPet.Web
 {
-    using Microsoft.AspNetCore.Mvc;
-
     using Infrastructure.Extensions;
     using Infrastructure.Seeding;
+    using Microsoft.AspNetCore.Diagnostics;
+    using Microsoft.AspNetCore.Mvc;
 
     public class Program
     {
@@ -37,7 +37,27 @@ namespace AdoptAPet.Web
                 app.UseHsts();
             }
 
+
             app.UseHttpsRedirection();
+
+            // Re-execute the MVC pipeline to display custom 404 page.
+            app.UseStatusCodePagesWithReExecute("/Home/NotFoundPage");
+
+            // Only apply the custom status page to HTTP 404 responses.
+            app.Use(async (context, next) =>
+            {
+                await next();
+
+                if (context.Response.StatusCode != StatusCodes.Status404NotFound)
+                {
+                    IStatusCodePagesFeature? feature = context.Features.Get<IStatusCodePagesFeature>();
+
+                    if (feature != null)
+                    {
+                        feature.Enabled = false;
+                    }
+                }
+            });
 
             app.UseRouting();
 
