@@ -15,5 +15,9 @@
         public const string DuplicateRequest = "DuplicateRequest";
         public const string InvalidPetId = "InvalidPetId";
         public const string RequestNotPending = "RequestNotPending";
+        public const string PetAlreadyHidden = "PetAlreadyHidden";
+        public const string PetNotHidden = "PetNotHidden";
+        public const string PetCannotBeHidden = "PetCannotBeHidden";
+        public const string ConcurrencyConflict = "ConcurrencyConflict";
     }
 }

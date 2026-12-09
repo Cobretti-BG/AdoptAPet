@@ -1,16 +1,14 @@
 ﻿namespace AdoptAPet.Web.Controllers
 {
-    using System.Security.Claims;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Authorization;
-
+    using AdoptAPet.GCommon;
     using Data.Models.Enums;
-
-    using Services.Common.DTOs;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Mvc;
     using Services.Common.Contracts;
-    using Services.Common.Results;
+    using Services.Common.DTOs;
     using Services.Common.Errors;
-
+    using Services.Common.Results;
+    using System.Security.Claims;
     using ViewModels.Admin;
     using ViewModels.Pets;
 
@@ -114,10 +112,22 @@
 
             PetDto petDto = result.Data;
 
+            bool isOwner = GetCurrentUserId() == petDto.OwnerId;
+
+            bool isAdministrator = User.IsInRole(
+                ApplicationRoles.Administrator);
+
+            if (petDto.Status == PetStatus.Hidden &&
+                !isOwner &&
+                !isAdministrator)
+            {
+                return NotFound();
+            }
+
             PetDetailsViewModel viewModel = new PetDetailsViewModel
             {
                 Id = petDto.Id,
-                IsOwner = GetCurrentUserId() == petDto.OwnerId,
+                IsOwner = isOwner,
                 Name = petDto.Name,
                 Species = petDto.Species,
                 Breed = petDto.Breed,
@@ -332,7 +342,14 @@
                 return Forbid();
             }
 
-            
+            if (pet.Status == PetStatus.Hidden)
+            {
+                TempData["ErrorMessage"] =
+                    ServiceErrorMessages.HiddenPetCannotBeDeleted;
+
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
             PetDetailsViewModel model = new PetDetailsViewModel
             {
                 Id = pet.Id,

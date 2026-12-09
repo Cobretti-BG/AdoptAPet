@@ -1,0 +1,100 @@
+﻿
+@model AdoptAPet.Services.Common.DTOs.PetDto
+
+@{
+    ViewData["Title"] = "Pet Details";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Pet Details</h1>
+        
+@if (Model.Status == AdoptAPet.Data.Models.Enums.PetStatus.Available)
+{
+    <div class="mt-4">
+        <form asp-area="Admin"
+              asp-controller="Pets"
+              asp-action="Hide"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <button type="submit"
+                    class="btn btn-warning"
+                    onclick="return confirm('Are you sure you want to hide this pet listing? Pending adoption requests will be rejected.');">
+                Hide Pet
+            </button>
+        </form>
+    </div>
+}
+
+@if (Model.Status == AdoptAPet.Data.Models.Enums.PetStatus.Hidden)
+{
+    <div class="mt-4">
+        <form asp-area="Admin"
+              asp-controller="Pets"
+              asp-action="Restore"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <button type="submit"
+                    class="btn btn-success"
+                    onclick="return confirm('Are you sure you want to restore this pet listing?');">
+                Restore Pet
+            </button>
+        </form>
+    </div>
+}
+
+        <a asp-area="Admin"
+           asp-controller="Pets"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to Manage Pets
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="h4 mb-4">
+                @(string.IsNullOrWhiteSpace(Model.Name)
+                    ? Model.Species
+                    : Model.Name)
+            </h2>
+
+            <dl class="row">
+                <dt class="col-sm-4">Pet ID</dt>
+                <dd class="col-sm-8">@Model.Id</dd>
+
+                <dt class="col-sm-4">Species</dt>
+                <dd class="col-sm-8">@Model.Species</dd>
+
+                <dt class="col-sm-4">Breed</dt>
+                <dd class="col-sm-8">@(Model.Breed ?? "Not specified")</dd>
+
+                <dt class="col-sm-4">Gender</dt>
+                <dd class="col-sm-8">@Model.Gender</dd>
+
+                <dt class="col-sm-4">Location</dt>
+                <dd class="col-sm-8">@Model.Location</dd>
+
+                <dt class="col-sm-4">Status</dt>
+                <dd class="col-sm-8">@Model.Status</dd>
+
+                <dt class="col-sm-4">Owner ID</dt>
+                <dd class="col-sm-8">@Model.OwnerId</dd>
+
+                <dt class="col-sm-4">Created</dt>
+                <dd class="col-sm-8">
+                    @Model.CreatedOn.ToString("dd.MM.yyyy HH:mm")
+                </dd>
+
+                <dt class="col-sm-4">Description</dt>
+                <dd class="col-sm-8">@Model.Description</dd>
+            </dl>
+        </div>
+    </div>
+</div>

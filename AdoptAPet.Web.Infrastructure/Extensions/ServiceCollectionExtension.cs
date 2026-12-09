@@ -49,6 +49,7 @@
         {
             services.AddScoped<IPetService, PetService>();
             services.AddScoped<IAdoptionRequestService, AdoptionRequestService>();
+            services.AddScoped<IPetModerationService, PetModerationService>();
 
             return services;
         }

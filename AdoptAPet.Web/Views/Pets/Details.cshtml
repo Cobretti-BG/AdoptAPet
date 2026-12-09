@@ -61,6 +61,21 @@
                     <span class="badge text-bg-secondary">@Model.Status</span>
                 }
             </div>
+            
+@if (Model.Status == PetStatus.Hidden && Model.IsOwner)
+{
+    <div class="alert alert-warning mt-3"
+         role="alert">
+        <strong>This listing has been hidden by an administrator.</strong>
+
+        <p class="mb-0 mt-2">
+            Your pet listing is currently not visible to other users.
+            You cannot edit or delete it while it is under moderation.
+            Existing adoption requests can still be viewed, but new
+            applications cannot be submitted.
+        </p>
+    </div>
+}
 
             <div class="pet-details-information p-3 p-md-4 rounded-3">
                 <dl class="row mb-0">
@@ -114,27 +129,35 @@
                     }
                 }
 
-                @if (Model.IsOwner)
-                {
-                    <a asp-controller="AdoptionRequests"
-                       asp-action="ForMyPets"
-                       asp-route-petId="@Model.Id"
-                       class="btn btn-outline-success">
-                        View adoption requests
-                    </a>
 
-                    <a asp-action="Edit"
-                       asp-route-id="@Model.Id"
-                       class="btn btn-outline-secondary">
-                        Edit listing
-                    </a>
+@if (Model.IsOwner)
+{
+    <a asp-controller="AdoptionRequests"
+       asp-action="ForMyPets"
+       asp-route-petId="@Model.Id"
+       class="btn btn-outline-success">
+        View adoption requests
+    </a>
 
-                    <a asp-action="Delete"
-                       asp-route-id="@Model.Id"
-                       class="btn btn-outline-danger">
-                        Delete listing
-                    </a>
-                }
+    @if (Model.Status == PetStatus.Available)
+    {
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-outline-secondary">
+            Edit listing
+        </a>
+    }
+
+    @if (Model.Status != PetStatus.Hidden)
+    {
+        <a asp-action="Delete"
+           asp-route-id="@Model.Id"
+           class="btn btn-outline-danger">
+            Delete listing
+        </a>
+    }
+}
+
             </div>
         </div>
     </div>

@@ -1106,5 +1106,75 @@
             Assert.Equal("Bella", result.Data.Items.Single().Name);
         }
 
+        [Fact]
+        public async Task DeleteAsync_WhenPetIsHidden_ShouldFailAndPreserveAdoptionHistory()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+            await using ApplicationDbContext context = database.CreateContext();
+
+            ApplicationUser owner = new()
+            {
+                Id = "hidden-delete-owner",
+                UserName = "hidden-delete-owner@test.com",
+                Email = "hidden-delete-owner@test.com"
+            };
+
+            ApplicationUser applicant = new()
+            {
+                Id = "hidden-delete-applicant",
+                UserName = "hidden-delete-applicant@test.com",
+                Email = "hidden-delete-applicant@test.com"
+            };
+
+            context.Users.AddRange(owner, applicant);
+
+            Pet pet = new()
+            {
+                Name = "Luna",
+                Species = "Cat",
+                Description = "A listing hidden by an administrator.",
+                Location = "Varna",
+                Status = PetStatus.Hidden,
+                OwnerId = owner.Id,
+                CreatedOn = DateTime.UtcNow
+            };
+
+            context.Pets.Add(pet);
+            await context.SaveChangesAsync();
+
+            AdoptionRequest request = new()
+            {
+                PetId = pet.Id,
+                ApplicantId = applicant.Id,
+                Message = "I would love to adopt Luna.",
+                Status = AdoptionRequestStatus.Rejected,
+                CreatedOn = DateTime.UtcNow
+            };
+
+            context.AdoptionRequests.Add(request);
+            await context.SaveChangesAsync();
+
+            PetService service = new PetService(context);
+
+            // Act
+            ServiceResult result = await service.DeleteAsync(pet.Id, owner.Id);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(ServiceErrorKeys.PetNotAvailable, result.ErrorKey);
+
+            await using ApplicationDbContext verificationContext = database.CreateContext();
+
+            Pet? savedPet = await verificationContext.Pets.FindAsync(pet.Id);
+
+            Assert.NotNull(savedPet);
+            Assert.Equal(PetStatus.Hidden, savedPet.Status);
+
+            AdoptionRequest? savedRequest = await verificationContext.AdoptionRequests.FindAsync(request.Id);
+
+            Assert.NotNull(savedRequest);
+            Assert.Equal(AdoptionRequestStatus.Rejected, savedRequest.Status);
+        }
     }
 }

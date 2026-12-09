@@ -40,7 +40,8 @@
                 .IsRequired();
 
             builder.Property(p => p.Status)
-                .IsRequired();
+                .IsRequired()
+                .IsConcurrencyToken();
 
             builder.Property(p => p.CreatedOn)
                 .IsRequired();

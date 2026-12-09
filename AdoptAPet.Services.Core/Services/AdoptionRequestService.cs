@@ -355,8 +355,19 @@
                 otherRequest.Status = AdoptionRequestStatus.Rejected;
             }
 
-            await context.SaveChangesAsync();
-            await transaction.CommitAsync();
+            try
+            {
+                await context.SaveChangesAsync();
+                await transaction.CommitAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                await transaction.RollbackAsync();
+
+                return ServiceResult.Failure(
+                    ServiceErrorKeys.ConcurrencyConflict,
+                    ServiceErrorMessages.ConcurrencyConflict);
+            }
 
             return ServiceResult.Success();
         }

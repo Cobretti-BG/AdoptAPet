@@ -1187,5 +1187,113 @@
             Assert.Null(result.Data);
         }
 
+        [Fact]
+        public async Task ApproveAsync_WhenConcurrencyConflictOccurs_ShouldFailAndPreserveAdoptionState()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            int requestId;
+            int petId;
+            int otherRequestId;
+
+            await using (ApplicationDbContext setupContext = database.CreateContext())
+            {
+                ApplicationUser owner = new()
+                {
+                    Id = "approval-concurrency-owner",
+                    UserName = "approval-owner@test.com",
+                    Email = "approval-owner@test.com"
+                };
+
+                ApplicationUser applicant1 = new()
+                {
+                    Id = "approval-concurrency-applicant-1",
+                    UserName = "approval-applicant1@test.com",
+                    Email = "approval-applicant1@test.com"
+                };
+
+                ApplicationUser applicant2 = new()
+                {
+                    Id = "approval-concurrency-applicant-2",
+                    UserName = "approval-applicant2@test.com",
+                    Email = "approval-applicant2@test.com"
+                };
+
+                setupContext.Users.AddRange(owner, applicant1, applicant2);
+
+                Pet pet = new()
+                {
+                    Name = "Luna",
+                    Species = "Cat",
+                    Description = "A friendly cat.",
+                    Location = "Varna",
+                    Status = PetStatus.Available,
+                    OwnerId = owner.Id,
+                    CreatedOn = DateTime.UtcNow
+                };
+
+                setupContext.Pets.Add(pet);
+                await setupContext.SaveChangesAsync();
+
+                AdoptionRequest request1 = new()
+                {
+                    PetId = pet.Id,
+                    ApplicantId = applicant1.Id,
+                    Message = "I would love to adopt Luna.",
+                    Status = AdoptionRequestStatus.Pending,
+                    CreatedOn = DateTime.UtcNow
+                };
+
+                AdoptionRequest request2 = new()
+                {
+                    PetId = pet.Id,
+                    ApplicantId = applicant2.Id,
+                    Message = "I would also love to adopt Luna.",
+                    Status = AdoptionRequestStatus.Pending,
+                    CreatedOn = DateTime.UtcNow
+                };
+
+                setupContext.AdoptionRequests.AddRange(request1, request2);
+
+                await setupContext.SaveChangesAsync();
+
+                petId = pet.Id;
+                requestId = request1.Id;
+                otherRequestId = request2.Id;
+            }
+
+            PetStatusConflictInterceptor interceptor = new();
+
+            await using ApplicationDbContext conflictContext = database.CreateContextWithInterceptor(interceptor);
+
+            AdoptionRequestService service = new AdoptionRequestService(conflictContext);
+
+            // Act
+            ServiceResult result = await service.ApproveAsync(requestId, "approval-concurrency-owner");
+
+            // Assert
+            Assert.False(result.IsSuccess);
+
+            Assert.Equal(ServiceErrorKeys.ConcurrencyConflict, result.ErrorKey);
+
+            // Verify that no adoption changes were persisted.
+            await using ApplicationDbContext verificationContext = database.CreateContext();
+
+            Pet savedPet = await verificationContext.Pets
+                .SingleAsync(p => p.Id == petId);
+
+            AdoptionRequest savedRequest1 = await verificationContext.AdoptionRequests
+                    .SingleAsync(r => r.Id == requestId);
+
+            AdoptionRequest savedRequest2 = await verificationContext.AdoptionRequests
+                    .SingleAsync(r => r.Id == otherRequestId);
+
+            Assert.Equal(PetStatus.Available, savedPet.Status);
+
+            Assert.Equal(AdoptionRequestStatus.Pending, savedRequest1.Status);
+
+            Assert.Equal(AdoptionRequestStatus.Pending, savedRequest2.Status);
+        }
     }
 }

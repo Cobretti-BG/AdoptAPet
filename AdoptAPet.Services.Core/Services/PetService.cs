@@ -332,6 +332,13 @@
                     ServiceErrorMessages.Unauthorized);
             }
 
+            if (pet.Status == PetStatus.Hidden)
+            {
+                return ServiceResult.Failure(
+                    ServiceErrorKeys.PetNotAvailable,
+                    ServiceErrorMessages.HiddenPetCannotBeDeleted);
+            }
+
             bool hasPendingRequests = await context.AdoptionRequests
                 .AnyAsync(request =>
                     request.PetId == id &&
@@ -344,7 +351,6 @@
                     ServiceErrorMessages.PetHasAdoptionRequests);
             }
                         
-
             List<AdoptionRequest> requests = await context.AdoptionRequests
                 .Where(request => request.PetId == id)
                 .ToListAsync();
@@ -357,8 +363,6 @@
 
             return ServiceResult.Success();
         }
-
-
 
         private static PetDto MapToDto(Pet pet)
         {

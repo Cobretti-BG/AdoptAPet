@@ -21,5 +21,10 @@
         public const string RequestCannotBeCancelled = "Only pending adoption requests can be cancelled.";
         public const string RequestCannotBeRejected = "Only pending adoption requests can be rejected.";
         public const string RequestCannotBeApproved = "Only pending adoption requests can be approved.";
+        public const string PetAlreadyHidden = "This pet listing is already hidden.";
+        public const string PetNotHidden = "Only hidden pet listings can be restored.";
+        public const string PetCannotBeHidden = "This pet listing cannot be hidden in its current status.";
+        public const string HiddenPetCannotBeDeleted = "This pet listing has been hidden by an administrator and cannot be deleted.";
+        public const string ConcurrencyConflict = "This pet listing was modified by another operation. Please refresh the page and try again.";
     }
 }
