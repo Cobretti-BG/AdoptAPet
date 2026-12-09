@@ -13,6 +13,7 @@
     using Common.Errors;
     
     using Validators;
+    using Helpers;
 
     public class AdoptionRequestService : IAdoptionRequestService
     {
@@ -104,11 +105,35 @@
                 CreatedOn = DateTime.UtcNow
             };
 
+
             context.AdoptionRequests.Add(request);
 
-            await context.SaveChangesAsync();
+            try
+            {
+                await context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex)
+                when (DatabaseConstraintHelper.IsUniqueConstraintViolation(ex))
+            {
+                context.Entry(request).State = EntityState.Detached;
+
+                bool duplicateExists = await context.AdoptionRequests
+                    .AsNoTracking()
+                    .AnyAsync(r =>
+                        r.PetId == dto.PetId &&
+                        r.ApplicantId == applicantId &&
+                        r.Status == AdoptionRequestStatus.Pending);
+
+                if (!duplicateExists)
+                {
+                    throw;
+                }
+
+                return ServiceResult<int>.Failure(ServiceErrorKeys.DuplicateRequest,ServiceErrorMessages.DuplicateRequest);
+            }
 
             return ServiceResult<int>.Success(request.Id);
+
         }
 
         public async Task<ServiceResult<IReadOnlyCollection<AdoptionRequestDto>>> GetByApplicantAsync(string applicantId)

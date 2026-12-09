@@ -17,7 +17,7 @@ namespace AdoptAPet.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -52,7 +52,9 @@ namespace AdoptAPet.Data.Migrations
 
                     b.HasIndex("ApplicantId");
 
-                    b.HasIndex("PetId");
+                    b.HasIndex("PetId", "ApplicantId")
+                        .IsUnique()
+                        .HasFilter("[Status] = 0");
 
                     b.ToTable("AdoptionRequests");
                 });
@@ -175,6 +177,7 @@ namespace AdoptAPet.Data.Migrations
                         .HasColumnType("nvarchar(30)");
 
                     b.Property<int>("Status")
+                        .IsConcurrencyToken()
                         .HasColumnType("int");
 
                     b.HasKey("Id");

@@ -23,6 +23,14 @@
             builder.Property(r => r.CreatedOn)
                 .IsRequired();
 
+            builder.HasIndex(r => new
+            {
+                r.PetId,
+                r.ApplicantId
+            })
+                .IsUnique()
+                .HasFilter("[Status] = 0");
+
             builder.HasOne(r => r.Applicant)
                 .WithMany(u => u.AdoptionRequests)
                 .HasForeignKey(r => r.ApplicantId)

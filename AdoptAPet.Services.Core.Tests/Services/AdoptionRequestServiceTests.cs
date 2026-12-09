@@ -1295,5 +1295,90 @@
 
             Assert.Equal(AdoptionRequestStatus.Pending, savedRequest2.Status);
         }
+
+        [Fact]
+        public async Task CreateAsync_WhenConcurrentDuplicateIsInserted_ShouldReturnDuplicateRequest()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            int petId;
+            const string applicantId = "concurrent-duplicate-applicant";
+
+            await using (ApplicationDbContext setupContext = database.CreateContext())
+            {
+                ApplicationUser owner = new()
+                {
+                    Id = "concurrent-duplicate-owner",
+                    UserName = "duplicate-owner@test.com",
+                    Email = "duplicate-owner@test.com"
+                };
+
+                ApplicationUser applicant = new()
+                {
+                    Id = applicantId,
+                    UserName = "duplicate-applicant@test.com",
+                    Email = "duplicate-applicant@test.com"
+                };
+
+                setupContext.Users.AddRange(owner, applicant);
+
+                Pet pet = new()
+                {
+                    Name = "Luna",
+                    Species = "Cat",
+                    Description = "A friendly cat.",
+                    Location = "Varna",
+                    Status = PetStatus.Available,
+                    OwnerId = owner.Id,
+                    CreatedOn = DateTime.UtcNow
+                };
+
+                setupContext.Pets.Add(pet);
+                await setupContext.SaveChangesAsync();
+
+                petId = pet.Id;
+            }
+
+            CompetingAdoptionRequestInterceptor interceptor = new(petId, applicantId);
+
+            await using var testContext = database.CreateContextWithInterceptor(interceptor);
+
+            AdoptionRequestService service = new AdoptionRequestService(testContext);
+
+            CreateAdoptionRequestDto dto = new()
+            {
+                PetId = petId,
+                Message = "I would love to adopt Luna."
+            };
+
+            // Act
+            ServiceResult<int> result = await service.CreateAsync(dto, applicantId);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+
+            Assert.Equal(ServiceErrorKeys.DuplicateRequest, result.ErrorKey);
+
+            // Verify the competing request was saved.
+            await using ApplicationDbContext verificationContext = database.CreateContext();
+
+            List<AdoptionRequest> savedRequests = await verificationContext.AdoptionRequests
+                    .AsNoTracking()
+                    .Where(r =>
+                        r.PetId == petId &&
+                        r.ApplicantId == applicantId &&
+                        r.Status == AdoptionRequestStatus.Pending)
+                    .ToListAsync();
+
+            Assert.Single(savedRequests);
+
+            Assert.Equal("Competing adoption request.", savedRequests[0].Message);
+
+            // The failed insertion must not remain tracked.
+            Assert.DoesNotContain(
+                testContext.ChangeTracker.Entries<AdoptionRequest>(),
+                entry => entry.State == EntityState.Added);
+        }
     }
 }
