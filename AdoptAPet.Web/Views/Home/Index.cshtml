@@ -2,12 +2,35 @@
     ViewData["Title"] = "Find Your New Best Friend";
 }
 
-<section class="container py-5">
-    <div class="text-center mb-5">
-        <div class="home-tagline mb-4">
+<section class="home-scene">
+    
+    <img src="~/images/home/dog.png"
+         class="home-animal home-dog-fixed"
+         alt=""
+         aria-hidden="true" />
+
+    <img src="~/images/home/cat.png"
+         class="home-animal home-cat-fixed"
+         alt=""
+         aria-hidden="true" />
+
+    <img src="~/images/home/parrot.png"
+         class="home-animal home-parrot"
+         alt=""
+         aria-hidden="true" />
+     
+
+    <div class="container py-3">
+    <div class="text-center mb-3">
+        <div class="home-tagline mb-3">
             <span class="home-tagline-icon" aria-hidden="true">♥</span>
             <span>Every pet deserves a loving home</span>
         </div>
+        
+    <h1 class="home-hero-title">
+        Find your new best friend
+    </h1>
+
 
         <p class="lead text-secondary mx-auto" style="max-width: 700px;">
             Meet your new best friend or help a pet find the caring family
@@ -18,7 +41,7 @@
 
     <div class="row g-4 justify-content-center">
         <div class="col-12 col-lg-5">
-            <div class="card h-100 border-0 shadow-sm rounded-4">
+            <div class="card home-choice-card h-100 shadow-sm rounded-4">
                 <div class="card-body p-4 p-md-5 d-flex flex-column">
                     <div class="display-3 mb-3" aria-hidden="true">🐾</div>
 
@@ -31,7 +54,7 @@
 
                     <a asp-controller="Pets"
                        asp-action="Index"
-                       class="btn btn-outline-success btn-lg mt-auto">
+                       class="btn home-action-btn btn-lg mt-auto">
                         Browse available pets
                     </a>
                 </div>
@@ -39,7 +62,7 @@
         </div>
 
         <div class="col-12 col-lg-5">
-            <div class="card h-100 border-0 shadow-sm rounded-4">
+            <div class="card home-choice-card h-100 shadow-sm rounded-4">
                 <div class="card-body p-4 p-md-5 d-flex flex-column">
                     <div class="display-3 mb-3" aria-hidden="true">🏡</div>
 
@@ -53,7 +76,7 @@
 
                     <a asp-controller="Pets"
                        asp-action="Create"
-                       class="btn btn-outline-success btn-lg mt-auto">
+                       class="btn home-action-btn btn-lg mt-auto">
                         Create a pet listing
                     </a>
                 </div>
@@ -65,5 +88,6 @@
         <p class="text-secondary mb-0">
             A home for every paw.
         </p>
+    </div>
     </div>
 </section>

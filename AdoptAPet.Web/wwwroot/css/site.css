@@ -1,33 +1,33 @@
 html {
-  font-size: 14px;
+    font-size: 14px;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+    html {
+        font-size: 16px;
+    }
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
 html {
-  position: relative;
-  min-height: 100%;
+    position: relative;
+    min-height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+    margin-bottom: 60px;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+    color: var(--bs-secondary-color);
+    text-align: end;
 }
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+    text-align: start;
 }
 
 
@@ -320,4 +320,252 @@ body {
 
 .footer {
     flex-shrink: 0;
+}
+
+
+/* ---------- Application colors ---------- */
+
+.app-body {
+    background-color: #f8fbf8;
+}
+
+.app-navbar {
+    background-color: #eef6ef;
+    border-bottom-color: #dce9df !important;
+}
+
+/* ---------- Home page interactive cards ---------- */
+
+.home-choice-card {
+    background-color: #ffffff;
+    border: 1px solid #e1ece3 !important;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+    .home-choice-card:hover {
+        transform: translateY(-5px);
+        border-color: #a7cfb1 !important;
+        box-shadow: 0 0.75rem 1.75rem rgb(39 99 58 / 12%) !important;
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    .home-choice-card {
+        transition: none;
+    }
+
+        .home-choice-card:hover {
+            transform: none;
+        }
+}
+
+/* ---------- Home page action buttons ---------- */
+
+.home-action-btn {
+    background-color: #edf7ef;
+    border: 1px solid #9dc9aa;
+    color: #23683c;
+    font-weight: 500;
+}
+
+    .home-action-btn:hover,
+    .home-action-btn:focus-visible {
+        background-color: #287b49;
+        border-color: #287b49;
+        color: #ffffff;
+    }
+
+
+/* ---------- Home page illustrated scene ---------- */
+
+.home-scene {
+    position: relative;
+    isolation: isolate;
+    min-height: calc(100vh - 160px);
+    overflow: hidden;
+    background-image: url("/images/home/paw-pattern.svg"), radial-gradient(ellipse at 10% 85%, rgba(194, 224, 172, 0.22), transparent 35%), radial-gradient(ellipse at 90% 15%, rgba(207, 234, 195, 0.25), transparent 35%), linear-gradient(180deg, #fcfdf9 0%, #f5faef 100%);
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+    background-size: 240px 220px, cover, cover, cover;
+}
+
+    .home-scene > .container {
+        position: relative;
+        z-index: 1;
+    }
+
+/* ---------- Home page parrot ---------- */
+
+.home-animal {
+    position: absolute;
+    z-index: 0;
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+}
+
+.home-parrot {
+    width: clamp(180px, 22vw, 310px);
+    top: 20px;
+    right: 0;
+    transform-origin: 75% 45%;
+}
+
+/* ---------- Playful animal animations ---------- */
+
+@keyframes home-dog-bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+@keyframes home-cat-stretch {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+@keyframes home-parrot-tilt {
+    0%, 100% {
+        transform: rotate(0deg);
+    }
+
+    50% {
+        transform: rotate(2deg);
+    }
+}
+
+@media (min-width: 1200px) {
+    .home-bottom-dog {
+        animation: home-dog-bounce 4s ease-in-out infinite;
+    }
+
+    .home-bottom-cat {
+        animation: home-cat-stretch 5s ease-in-out infinite;
+        animation-delay: 1s;
+    }
+
+    .home-parrot {
+        animation: home-parrot-tilt 5s ease-in-out infinite;
+    }
+}
+
+/* Keep decorative characters from crowding narrow layouts. */
+@media (max-width: 1199.98px) {
+    .home-parrot {
+        display: none;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .home-animals-bottom {
+        height: 125px;
+    }
+
+    .home-bottom-dog,
+    .home-bottom-cat {
+        width: 120px;
+    }
+
+    .home-bottom-dog {
+        left: -12px;
+    }
+
+    .home-bottom-cat {
+        right: -12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-bottom-dog,
+    .home-bottom-cat,
+    .home-parrot {
+        animation: none;
+    }
+}
+
+
+
+/* ---------- Fixed homepage animals ---------- */
+
+.home-dog-fixed,
+.home-cat-fixed {
+    position: fixed;
+    bottom: 0;
+    width: clamp(110px, 10vw, 180px);
+    height: auto;
+    z-index: 2;
+    pointer-events: none;
+    user-select: none;
+}
+
+.home-dog-fixed {
+    left: 0;
+    animation: home-dog-bounce 4s ease-in-out infinite;
+}
+
+.home-cat-fixed {
+    right: 0;
+    animation: home-cat-stretch 5s ease-in-out infinite;
+    animation-delay: 1s;
+}
+
+/* On smaller screens, prioritize unobstructed content. */
+@media (max-width: 1399.98px) {
+    .home-dog-fixed,
+    .home-cat-fixed {
+        display: none;
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .home-dog-fixed,
+    .home-cat-fixed {
+        animation: none;
+    }
+}
+
+
+.home-dog-fixed {
+    left: 0;
+    animation: home-dog-bounce 4s ease-in-out infinite;
+}
+
+.home-cat-fixed {
+    right: 0;
+    animation: home-cat-stretch 5s ease-in-out infinite;
+    animation-delay: 1s;
+}
+
+/* Respect visitors who prefer reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+    .home-dog-fixed,
+    .home-cat-fixed {
+        animation: none;
+    }
+}
+
+
+/* ---------- Home page hero heading ---------- */
+
+.home-hero-title {
+    color: #235b39;
+    font-size: clamp(2rem, 3vw, 3rem);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+    margin-bottom: 1.25rem;
+}
+
+@media (max-width: 767.98px) {
+    .home-hero-title {
+        font-size: 2rem;
+    }
 }
