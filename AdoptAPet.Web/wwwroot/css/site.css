@@ -192,21 +192,105 @@ body {
         line-height: 1;
     }
 
+/* ---------- Pet Details information panel ---------- */
+
 .pet-details-information {
-    background-color: #f8fbf8;
-    border: 1px solid #e4eae5;
+    background: linear-gradient( 145deg, #f4faf5, #edf6ef );
+    border: 1px solid #dce9df;
+    border-radius: 0.85rem;
+    box-shadow: 0 2px 8px rgb(39 99 58 / 4%);
 }
 
     .pet-details-information dt {
-        color: #526456;
+        color: #365440;
+        font-weight: 600;
     }
 
+    .pet-details-information dd {
+        color: #283c2e;
+    }
+
+    .pet-details-information dl > dd:last-child {
+        margin-bottom: 0;
+    }
+
+
+/* ---------- Pet Details description ---------- */
+
 .pet-details-description {
+    color: #435448;
+    font-size: 1.05rem;
+    line-height: 1.75;
     white-space: pre-line;
     overflow-wrap: anywhere;
 }
 
+/* ---------- Pet Details adoption button ---------- */
 
+.pet-adopt-btn {
+    background-color: #287b49;
+    border: 1px solid #287b49;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.7rem 1.5rem;
+    border-radius: 0.65rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .pet-adopt-btn:hover {
+        background-color: #1d6038;
+        border-color: #1d6038;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 0.4rem 0.9rem rgb(39 99 58 / 15%);
+    }
+
+    .pet-adopt-btn:focus-visible {
+        background-color: #1d6038;
+        border-color: #1d6038;
+        color: #ffffff;
+        box-shadow: 0 0 0 0.2rem rgb(39 99 58 / 20%);
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    .pet-adopt-btn {
+        transition: none;
+    }
+
+        .pet-adopt-btn:hover {
+            transform: none;
+        }
+}
+
+
+/* ---------- Pet Details owner actions ---------- */
+
+.pet-owner-action-btn {
+    padding: 0.65rem 1.2rem;
+    border-radius: 0.65rem;
+    font-weight: 500;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+    .pet-owner-action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.35rem 0.75rem rgb(0 0 0 / 10%);
+    }
+
+    .pet-owner-action-btn:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    .pet-owner-action-btn {
+        transition: none;
+    }
+
+        .pet-owner-action-btn:hover {
+            transform: none;
+        }
+}
 
 /* Pet creation and editing forms */
 .pet-form-container {
@@ -727,4 +811,40 @@ body {
     .pagination .page-link {
         transition: none;
     }
+}
+
+
+/* ---------- Pet Details back navigation ---------- */
+
+.pet-details-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #287b49;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+    .pet-details-back-link:hover {
+        color: #1d6038;
+        text-decoration: underline;
+    }
+
+    .pet-details-back-link:focus-visible {
+        outline: 2px solid #287b49;
+        outline-offset: 4px;
+        border-radius: 2px;
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    .pet-details-back-link {
+        transition: none;
+    }
+}
+
+/* ---------- Pet Details image fallback ---------- */
+
+.pet-details-media [hidden] {
+    display: none !important;
 }

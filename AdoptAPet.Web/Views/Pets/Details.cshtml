@@ -10,28 +10,46 @@
 
 <div class="container py-4">
     
-    <a asp-action="Index" class="btn btn-link px-0 mb-3">
-        &larr; Back to available pets
-    </a>
+<a asp-area=""
+   asp-controller="Pets"
+   asp-action="Index"
+   class="pet-details-back-link">
+    ← Back to available pets
+</a>
+
 
     <div class="row g-4 g-lg-5">
         <div class="col-md-5">
-            @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
-            {
-                <img src="@Model.ImageUrl"
-                     class="img-fluid rounded-3 shadow-sm w-100 pet-details-image"
-                     alt="Photo of @displayName" />
-            }
-            else
-            {
-                <div class="pet-details-placeholder rounded-3 d-flex
+            
+<div class="pet-details-media">
+    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        <img src="@Model.ImageUrl"
+             class="img-fluid rounded-3 shadow-sm w-100 pet-details-image"
+             alt="Photo of @displayName"
+             onerror="this.hidden = true; this.nextElementSibling.hidden = false;" />
+
+        <div class="pet-details-placeholder rounded-3 d-flex
                     flex-column align-items-center justify-content-center"
-                     role="img"
-                     aria-label="No photo available">
-                    <span aria-hidden="true">🐾</span>
-                    <span>No photo available</span>
-                </div>
-            }
+             role="img"
+             aria-label="No photo available"
+             hidden>
+            <span aria-hidden="true">🐾</span>
+            <span>No photo available</span>
+        </div>
+    }
+    else
+    {
+        <div class="pet-details-placeholder rounded-3 d-flex
+                    flex-column align-items-center justify-content-center"
+             role="img"
+             aria-label="No photo available">
+            <span aria-hidden="true">🐾</span>
+            <span>No photo available</span>
+        </div>
+    }
+</div>
+
         </div>
 
         <div class="col-md-7">
@@ -111,7 +129,7 @@
                         <a asp-controller="AdoptionRequests"
                            asp-action="Create"
                            asp-route-petId="@Model.Id"
-                           class="btn btn-success">
+                           class="btn pet-adopt-btn">
                             Apply to adopt
                         </a>
                     }
@@ -123,7 +141,7 @@
                                               "Create",
                                               "AdoptionRequests",
                                               new { petId = Model.Id })"
-                           class="btn btn-success">
+                           class="btn pet-adopt-btn">
                             Apply to adopt
                         </a>
                     }
@@ -135,7 +153,7 @@
     <a asp-controller="AdoptionRequests"
        asp-action="ForMyPets"
        asp-route-petId="@Model.Id"
-       class="btn btn-outline-success">
+       class="btn btn-outline-success pet-owner-action-btn">
         View adoption requests
     </a>
 
@@ -143,7 +161,7 @@
     {
         <a asp-action="Edit"
            asp-route-id="@Model.Id"
-           class="btn btn-outline-secondary">
+           class="btn btn-outline-secondary pet-owner-action-btn">
             Edit listing
         </a>
     }
@@ -152,7 +170,7 @@
     {
         <a asp-action="Delete"
            asp-route-id="@Model.Id"
-           class="btn btn-outline-danger">
+           class="btn btn-outline-danger pet-owner-action-btn">
             Delete listing
         </a>
     }
