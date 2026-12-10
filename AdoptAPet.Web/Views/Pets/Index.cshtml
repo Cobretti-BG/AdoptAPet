@@ -4,14 +4,23 @@
     ViewData["Title"] = "Pets available for adoption";
 }
 
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h1 class="fw-bold mb-2">Find Your New Friend</h1>
+        <p class="text-secondary mb-0">
+            Discover pets looking for their loving home.
+        </p>
+    </div>
+
+
 <form asp-area=""
       asp-controller="Pets"
       asp-action="Index"
       method="get"
-      class="card shadow-sm mb-4">
+      class="card pet-search-panel shadow-sm mb-4">
 
     <div class="card-body">
-        <h5 class="card-title mb-3">Find Your New Friend</h5>
 
         <div class="row g-3">
             <div class="col-md-5">
@@ -68,26 +77,27 @@
                name="PageSize"
                value="@Model.Pets.PageSize" />
 
-        <div class="d-flex justify-content-end gap-2 mt-4">
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
             <a asp-area=""
                asp-controller="Pets"
                asp-action="Index"
-               class="btn btn-outline-secondary">
+               class="btn pet-filter-clear-btn">
                 Clear Filters
             </a>
-
-            <button type="submit" class="btn btn-primary">
+        
+            <button type="submit"
+                    class="btn pet-filter-search-btn">
                 Search Pets
             </button>
         </div>
+
     </div>
 </form>
 
-<div class="container py-4">
     <div class="d-flex flex-column flex-sm-row justify-content-between
         align-items-sm-center gap-3 mb-4">
         <div>
-            <h1 class="mb-2">Pets looking for a home</h1>
+            <h2 class="h3 fw-bold mb-2">Available Pets</h2>
             <p class="text-muted mb-0">
                 Meet your new best friend.
             </p>
@@ -101,28 +111,56 @@
         }
     </div>
 
-    @if (!Model.Pets.Items.Any())
-    {
-        <div class="empty-state text-center p-4 p-md-5">
-            <div class="empty-state-icon mb-3" aria-hidden="true">🐾</div>
+    
+@if (!Model.Pets.Items.Any())
+{
+    bool hasActiveFilters =
+        !string.IsNullOrWhiteSpace(Model.Filters.SearchTerm) ||
+        !string.IsNullOrWhiteSpace(Model.Filters.Location) ||
+        Model.Filters.Gender.HasValue;
 
+    <div class="empty-state text-center p-4 p-md-5">
+        <div class="empty-state-icon mb-3"
+             aria-hidden="true">🐾</div>
+
+        @if (hasActiveFilters)
+        {
+            <h2 class="h4">No pets match your search</h2>
+
+            <p class="text-muted mb-4">
+                We couldn't find any pets matching your filters.
+                Try adjusting your search or clearing the filters.
+            </p>
+
+            <a asp-area=""
+               asp-controller="Pets"
+               asp-action="Index"
+               class="btn btn-outline-success">
+                Clear Filters
+            </a>
+        }
+        else
+        {
             <h2 class="h4">No pets available just yet</h2>
 
             <p class="text-muted mb-4">
-                We're waiting for more lovely pets to find their forever homes.
-                Please check back soon.
+                We're waiting for more lovely pets to find
+                their homes. Please check back soon.
             </p>
 
             @if (User.Identity?.IsAuthenticated == true)
             {
-                <a asp-controller="Pets"
+                <a asp-area=""
+                   asp-controller="Pets"
                    asp-action="Create"
                    class="btn btn-outline-success">
                     Add the first pet
                 </a>
             }
-        </div>
-    }
+        }
+    </div>
+}
+
     else
     {
         <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
@@ -130,24 +168,36 @@
             {
                 <div class="col">
                     <div class="card pet-card h-100 shadow-sm">
-                        @if (!string.IsNullOrWhiteSpace(pet.ImageUrl))
-                        {
-                            <img src="@pet.ImageUrl"
-                                 class="card-img-top pet-card-image"
-                                 alt="Photo of @(pet.Name ?? pet.Species)"
-                                 loading="lazy" />
-                        }
-                        else
-                        {
-                            <div class="pet-card-placeholder d-flex
-                                align-items-center justify-content-center"
-                                 role="img"
-                                 aria-label="No photo available">
-                                <span aria-hidden="true">🐾</span>
-                                <span>No photo available</span>
-                            </div>
-                        }
-
+                        
+        <div class="pet-card-media">
+            @if (!string.IsNullOrWhiteSpace(pet.ImageUrl))
+            {
+                <img src="@pet.ImageUrl"
+                     class="card-img-top pet-card-image"
+                     alt="Photo of @(pet.Name ?? pet.Species)"
+                     loading="lazy"
+                     onerror="this.hidden = true; this.nextElementSibling.hidden = false;" />
+        
+                <div class="pet-card-placeholder d-flex
+                            align-items-center justify-content-center"
+                     role="img"
+                     aria-label="No photo available"
+                     hidden>
+                    <span aria-hidden="true">🐾</span>
+                    <span>No photo available</span>
+                </div>
+            }
+            else
+            {
+                <div class="pet-card-placeholder d-flex
+                            align-items-center justify-content-center"
+                     role="img"
+                     aria-label="No photo available">
+                    <span aria-hidden="true">🐾</span>
+                    <span>No photo available</span>
+                </div>
+            }
+        </div>
                         <div class="card-body d-flex flex-column">
                             <h2 class="card-title h5 mb-2">
                                 @(string.IsNullOrWhiteSpace(pet.Name)
@@ -171,9 +221,11 @@
                                 <strong>Location:</strong> @pet.Location
                             </p>
 
-                            <a asp-action="Details"
+                            <a asp-area=""
+                               asp-controller="Pets"
+                               asp-action="Details"
                                asp-route-id="@pet.Id"
-                               class="btn btn-outline-success mt-auto">
+                               class="btn pet-card-details-btn mt-auto">
                                 View details
                             </a>
                         </div>

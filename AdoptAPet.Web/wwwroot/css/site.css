@@ -103,18 +103,31 @@ body {
 }
 
 
-/* Pet listing cards */
+
+/* ---------- Pet listing cards ---------- */
+
 .pet-card {
     overflow: hidden;
-    border: 1px solid #e4eae5;
+    border: 1px solid #dce9df;
     border-radius: 0.85rem;
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
     .pet-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 10%) !important;
+        transform: translateY(-5px);
+        border-color: #a7cfb1;
+        box-shadow: 0 0.75rem 1.75rem rgb(39 99 58 / 12%) !important;
     }
+
+@media (prefers-reduced-motion: reduce) {
+    .pet-card {
+        transition: none;
+    }
+
+        .pet-card:hover {
+            transform: none;
+        }
+}
 
 .pet-card-image,
 .pet-card-placeholder {
@@ -127,13 +140,17 @@ body {
     object-fit: cover;
 }
 
+
 .pet-card-placeholder {
     display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
     gap: 0.5rem;
-    background-color: #f0f7f1;
+    background: linear-gradient( 145deg, #f0f7f1, #e7f2e9 );
     color: #55735d;
 }
+
 
     .pet-card-placeholder span:first-child {
         font-size: 2rem;
@@ -567,5 +584,147 @@ body {
 @media (max-width: 767.98px) {
     .home-hero-title {
         font-size: 2rem;
+    }
+}
+
+/* Hide failed pet images and reveal the placeholder. */
+.pet-card-media [hidden] {
+    display: none !important;
+}
+
+
+/* ---------- Browse Pets search panel ---------- */
+
+.pet-search-panel {
+    background-color: #ffffff;
+    border: 1px solid #dce9df;
+    border-radius: 1rem;
+}
+
+    .pet-search-panel .card-body {
+        padding: 1.5rem;
+    }
+
+    .pet-search-panel .form-label {
+        color: #365440;
+        font-weight: 600;
+    }
+
+    .pet-search-panel .form-control,
+    .pet-search-panel .form-select {
+        border-color: #d5ded7;
+    }
+
+        .pet-search-panel .form-control:focus,
+        .pet-search-panel .form-select:focus {
+            border-color: #75a984;
+            box-shadow: 0 0 0 0.2rem rgb(39 99 58 / 12%);
+        }
+
+@media (max-width: 575.98px) {
+    .pet-search-panel .card-body {
+        padding: 1rem;
+    }
+}
+
+
+/* ---------- Browse Pets filter buttons ---------- */
+
+.pet-filter-search-btn {
+    background-color: #287b49;
+    border: 1px solid #287b49;
+    color: #ffffff;
+    font-weight: 500;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .pet-filter-search-btn:hover,
+    .pet-filter-search-btn:focus-visible {
+        background-color: #1d6038;
+        border-color: #1d6038;
+        color: #ffffff;
+    }
+
+.pet-filter-clear-btn {
+    background-color: #edf7ef;
+    border: 1px solid #9dc9aa;
+    color: #23683c;
+    font-weight: 500;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+    .pet-filter-clear-btn:hover,
+    .pet-filter-clear-btn:focus-visible {
+        background-color: #dceee0;
+        border-color: #75a984;
+        color: #1d6038;
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    .pet-filter-search-btn,
+    .pet-filter-clear-btn {
+        transition: none;
+    }
+}
+
+
+/* ---------- Pet card action buttons ---------- */
+
+.pet-card-details-btn {
+    background-color: #edf7ef;
+    border: 1px solid #9dc9aa;
+    color: #23683c;
+    font-weight: 500;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+    .pet-card-details-btn:hover,
+    .pet-card-details-btn:focus-visible {
+        background-color: #287b49;
+        border-color: #287b49;
+        color: #ffffff;
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    .pet-card-details-btn {
+        transition: none;
+    }
+}
+
+
+/* ---------- Browse Pets pagination ---------- */
+
+.pagination .page-link {
+    color: #23683c;
+    background-color: #ffffff;
+    border-color: #dce9df;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+    .pagination .page-link:hover {
+        color: #1d6038;
+        background-color: #edf7ef;
+        border-color: #9dc9aa;
+    }
+
+    .pagination .page-link:focus {
+        box-shadow: 0 0 0 0.2rem rgb(39 99 58 / 12%);
+    }
+
+.pagination .page-item.active .page-link {
+    color: #ffffff;
+    background-color: #287b49;
+    border-color: #287b49;
+}
+
+.pagination .page-item.disabled .page-link {
+    color: #87958a;
+    background-color: #f5f8f5;
+    border-color: #dce9df;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pagination .page-link {
+        transition: none;
     }
 }
