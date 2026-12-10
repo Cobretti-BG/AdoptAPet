@@ -940,3 +940,83 @@ body {
             transform: none;
         }
 }
+
+
+/* ---------- My Adoption Requests table ---------- */
+
+.adoption-requests-table {
+    border: 1px solid #dce9df;
+    border-radius: 0.85rem;
+    background-color: #ffffff;
+    box-shadow: 0 0.25rem 1rem rgb(39 99 58 / 5%);
+}
+
+.adoption-requests-list {
+    --bs-table-bg: #ffffff;
+    --bs-table-hover-bg: #f0f7f1;
+    --bs-table-border-color: #e3ebe5;
+}
+
+    .adoption-requests-list thead th {
+        background-color: #edf6ef;
+        color: #365440;
+        font-weight: 600;
+        padding: 1.1rem 1rem;
+        border-bottom: 1px solid #dce9df;
+        white-space: nowrap;
+    }
+
+    .adoption-requests-list tbody td {
+        padding: 1.1rem 1rem;
+        vertical-align: middle;
+    }
+
+    .adoption-requests-list tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .adoption-requests-list .request-message {
+        color: #435448;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+    }
+
+    .adoption-requests-list .pet-request-link {
+        color: #287b49;
+    }
+
+        .adoption-requests-list .pet-request-link:hover {
+            color: #1d6038;
+            text-decoration: underline !important;
+        }
+
+
+/* ---------- Adoption request cancel button ---------- */
+
+.adoption-cancel-btn {
+    border-radius: 0.6rem;
+    padding: 0.4rem 0.85rem;
+    font-weight: 500;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+    .adoption-cancel-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.35rem 0.75rem rgb(220 53 69 / 12%);
+    }
+
+    .adoption-cancel-btn:focus-visible {
+        outline: 2px solid #dc3545;
+        outline-offset: 3px;
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    .adoption-cancel-btn {
+        transition: none;
+    }
+
+        .adoption-cancel-btn:hover {
+            transform: none;
+        }
+}
