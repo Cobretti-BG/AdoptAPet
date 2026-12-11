@@ -41,7 +41,8 @@
                     Gender = pet.Gender,
                     DateOfBirth = pet.DateOfBirth,
                     Location = pet.Location,
-                    ImageUrl = pet.ImageUrl
+                    ImageUrl = pet.ImageUrl,
+                    Status = pet.Status
                 }).ToList();
 
             PetSearchViewModel model = new PetSearchViewModel
@@ -90,7 +91,8 @@
                 Gender = pet.Gender,
                 DateOfBirth = pet.DateOfBirth,
                 Location = pet.Location,
-                ImageUrl = pet.ImageUrl
+                ImageUrl = pet.ImageUrl,
+                Status = pet.Status
             }).ToList();
 
             return View(viewModels);

@@ -1020,3 +1020,71 @@ body {
             transform: none;
         }
 }
+
+/* ---------- My Pets navigation buttons ---------- */
+
+.my-pets-browse-btn,
+.my-pets-add-btn {
+    padding: 0.65rem 1.2rem;
+    border-radius: 0.65rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.my-pets-browse-btn {
+    background-color: #edf7ef;
+    border: 1px solid #9dc9aa;
+    color: #23683c;
+}
+
+    .my-pets-browse-btn:hover {
+        background-color: #dceee0;
+        border-color: #75a984;
+        color: #1d6038;
+        transform: translateY(-2px);
+    }
+
+.my-pets-add-btn {
+    background-color: #287b49;
+    border: 1px solid #287b49;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+    .my-pets-add-btn:hover {
+        background-color: #1d6038;
+        border-color: #1d6038;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 0.35rem 0.75rem rgb(39 99 58 / 15%);
+    }
+
+    .my-pets-browse-btn:focus-visible,
+    .my-pets-add-btn:focus-visible {
+        outline: 2px solid #287b49;
+        outline-offset: 3px;
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    .my-pets-browse-btn,
+    .my-pets-add-btn {
+        transition: none;
+    }
+
+        .my-pets-browse-btn:hover,
+        .my-pets-add-btn:hover {
+            transform: none;
+        }
+}
+
+/* ---------- My Pets empty state ---------- */
+
+.my-pets-empty-state h2 {
+    color: #235b39;
+    font-weight: 700;
+}
+
+.my-pets-empty-state p {
+    color: #667a69;
+    line-height: 1.6;
+}
