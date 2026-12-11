@@ -1088,3 +1088,110 @@ body {
     color: #667a69;
     line-height: 1.6;
 }
+
+/* ---------- Owner adoption request messages ---------- */
+
+.adoption-request-card .owner-request-message {
+    width: 100%;
+    max-width: 75ch;
+    color: #435448;
+    line-height: 1.7;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Owner adoption request buttons ---------- */
+
+.owner-requests-back-btn,
+.owner-request-approve-btn,
+.owner-request-reject-btn {
+    padding: 0.65rem 1.2rem;
+    border-radius: 0.65rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Back to pet */
+.owner-requests-back-btn {
+    background-color: #edf7ef;
+    border: 1px solid #9dc9aa;
+    color: #23683c;
+}
+
+    .owner-requests-back-btn:hover {
+        background-color: #dceee0;
+        border-color: #75a984;
+        color: #1d6038;
+        transform: translateY(-2px);
+    }
+
+/* Approve request */
+.owner-request-approve-btn {
+    background-color: #287b49;
+    border: 1px solid #287b49;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+    .owner-request-approve-btn:hover {
+        background-color: #1d6038;
+        border-color: #1d6038;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 0.35rem 0.75rem rgb(39 99 58 / 15%);
+    }
+
+/* Reject request */
+.owner-request-reject-btn {
+    background-color: #ffffff;
+    border: 1px solid #dc3545;
+    color: #dc3545;
+}
+
+    .owner-request-reject-btn:hover {
+        background-color: #dc3545;
+        border-color: #dc3545;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 0.35rem 0.75rem rgb(220 53 69 / 12%);
+    }
+
+    /* Keyboard accessibility */
+    .owner-requests-back-btn:focus-visible,
+    .owner-request-approve-btn:focus-visible,
+    .owner-request-reject-btn:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+    }
+
+/* Reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+    .owner-requests-back-btn,
+    .owner-request-approve-btn,
+    .owner-request-reject-btn {
+        transition: none;
+    }
+
+        .owner-requests-back-btn:hover,
+        .owner-request-approve-btn:hover,
+        .owner-request-reject-btn:hover {
+            transform: none;
+        }
+}
+
+/* ---------- Owner Adoption Requests empty state ---------- */
+
+.owner-requests-empty-state {t
+    background-color: #f4faf5;
+    border-color: #cfe3d3;
+}
+
+    .owner-requests-empty-state h2 {
+        color: #235b39;
+        font-weight: 700;
+    }
+
+    .owner-requests-empty-state p {
+        color: #667a69;
+        line-height: 1.6;
+    }
