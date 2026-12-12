@@ -25,13 +25,13 @@
                 <partial name="_PetFormFields" model="Model" />
 
                 <div class="mt-4 d-flex flex-wrap gap-2">
-                    <button type="submit" class="btn btn-success">
+                    <button type="submit" class="btn pet-form-submit-btn">
                         Save changes
                     </button>
 
                     <a asp-action="Details"
                        asp-route-id="@Model.Id"
-                       class="btn btn-outline-secondary">
+                       class="btn pet-form-cancel-btn">
                         Cancel
                     </a>
                 </div>

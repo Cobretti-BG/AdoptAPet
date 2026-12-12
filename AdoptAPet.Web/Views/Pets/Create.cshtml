@@ -19,13 +19,14 @@
                      class="text-danger mb-3"></div>
 
                 <partial name="_PetFormFields" model="Model" />
-
                 <div class="mt-4 d-flex flex-wrap gap-2">
-                    <button type="submit" class="btn btn-success">
+                    <button type="submit"
+                            class="btn pet-form-submit-btn">
                         Publish listing
                     </button>
-
-                    <a asp-action="Index" class="btn btn-outline-secondary">
+                
+                    <a asp-action="Index"
+                       class="btn pet-form-cancel-btn">
                         Cancel
                     </a>
                 </div>

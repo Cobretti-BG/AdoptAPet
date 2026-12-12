@@ -1195,3 +1195,100 @@ body {
         color: #667a69;
         line-height: 1.6;
     }
+
+
+/* ---------- Pet Create/Edit form fields ---------- */
+
+.pet-form-card .form-control,
+.pet-form-card .form-select {
+    border-color: #d5ded7;
+    border-radius: 0.6rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .pet-form-card .form-control:focus,
+    .pet-form-card .form-select:focus {
+        border-color: #75a984;
+        box-shadow: 0 0 0 0.2rem rgb(39 99 58 / 12%);
+    }
+
+.pet-form-card .form-label {
+    color: #365440;
+    font-weight: 600;
+}
+
+.pet-form-card textarea.form-control {
+    line-height: 1.6;
+    resize: vertical;
+}
+
+/* Preserve clear validation feedback. */
+.pet-form-card .form-control.is-invalid,
+.pet-form-card .form-select.is-invalid {
+    border-color: #dc3545;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pet-form-card .form-control,
+    .pet-form-card .form-select {
+        transition: none;
+    }
+}
+
+/* ---------- Pet Create/Edit form buttons ---------- */
+
+.pet-form-submit-btn,
+.pet-form-cancel-btn {
+    padding: 0.65rem 1.3rem;
+    border-radius: 0.65rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Primary submit action */
+.pet-form-submit-btn {
+    background-color: #287b49;
+    border: 1px solid #287b49;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+    .pet-form-submit-btn:hover {
+        background-color: #1d6038;
+        border-color: #1d6038;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 0.35rem 0.75rem rgb(39 99 58 / 15%);
+    }
+
+/* Secondary cancel action */
+.pet-form-cancel-btn {
+    background-color: #edf7ef;
+    border: 1px solid #9dc9aa;
+    color: #23683c;
+}
+
+    .pet-form-cancel-btn:hover {
+        background-color: #dceee0;
+        border-color: #75a984;
+        color: #1d6038;
+        transform: translateY(-2px);
+    }
+
+    .pet-form-submit-btn:focus-visible,
+    .pet-form-cancel-btn:focus-visible {
+        outline: 2px solid #287b49;
+        outline-offset: 3px;
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    .pet-form-submit-btn,
+    .pet-form-cancel-btn {
+        transition: none;
+    }
+
+        .pet-form-submit-btn:hover,
+        .pet-form-cancel-btn:hover {
+            transform: none;
+        }
+}
