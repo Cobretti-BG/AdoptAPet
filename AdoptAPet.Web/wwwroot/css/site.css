@@ -1489,3 +1489,238 @@ body {
         transition: none;
     }
 }
+
+/* ---------- Admin Manage Pets table ---------- */
+
+.admin-pets-table-container {
+    border: 1px solid #dce9df;
+    border-radius: 0.85rem;
+    background-color: #ffffff;
+    box-shadow: 0 0.2rem 0.75rem rgb(39 99 58 / 5%);
+}
+
+.admin-pets-table {
+    --bs-table-bg: #ffffff;
+    --bs-table-hover-bg: #f0f7f1;
+    --bs-table-border-color: #e3ebe5;
+}
+
+    .admin-pets-table thead th {
+        background-color: #edf6ef;
+        color: #365440;
+        font-weight: 600;
+        padding: 0.9rem 1rem;
+        white-space: nowrap;
+        border-bottom: 1px solid #dce9df;
+    }
+
+    .admin-pets-table tbody td {
+        padding: 0.75rem 1rem;
+        vertical-align: middle;
+    }
+
+    .admin-pets-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+/* Admin pet Details buttons */
+
+.admin-pet-details-btn {
+    background-color: #edf7ef;
+    border: 1px solid #9dc9aa;
+    border-radius: 0.55rem;
+    color: #23683c;
+    font-weight: 500;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+    .admin-pet-details-btn:hover,
+    .admin-pet-details-btn:focus-visible {
+        background-color: #287b49;
+        border-color: #287b49;
+        color: #ffffff;
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-pet-details-btn {
+        transition: none;
+    }
+}
+
+/* ---------- Admin Manage Pets empty state ---------- */
+
+.admin-pets-empty-state {
+    background-color: #f4faf5;
+    border-color: #cfe3d3;
+}
+
+    .admin-pets-empty-state h2 {
+        color: #235b39;
+        font-weight: 700;
+    }
+
+    .admin-pets-empty-state p {
+        color: #667a69;
+        line-height: 1.6;
+    }
+
+/* ---------- Admin Pet Details information card ---------- */
+
+.admin-pet-details-card {
+    width: 100%;
+    max-width: 760px;
+    background-color: #ffffff;
+    border: 1px solid #dce9df;
+    border-radius: 0.85rem;
+    box-shadow: 0 0.25rem 1rem rgb(39 99 58 / 5%) !important;
+}
+
+    .admin-pet-details-card .card-body {
+        padding: 1.5rem;
+    }
+
+    .admin-pet-details-card h2 {
+        color: #235b39;
+        font-weight: 600;
+    }
+
+    .admin-pet-details-card dt {
+        color: #365440;
+        font-weight: 600;
+    }
+
+    .admin-pet-details-card dd {
+        color: #283c2e;
+        overflow-wrap: anywhere;
+    }
+
+    .admin-pet-details-card dl {
+        margin-bottom: 0;
+    }
+
+        .admin-pet-details-card dl > dd:last-child {
+            margin-bottom: 0;
+        }
+
+@media (max-width: 575.98px) {
+    .admin-pet-details-card .card-body {
+        padding: 1rem;
+    }
+}
+
+/* ---------- Admin Pet Details information grid ---------- */
+
+.admin-pet-details-grid dt {
+    color: #365440;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+}
+
+.admin-pet-details-grid dd {
+    color: #283c2e;
+    font-size: 1rem;
+    line-height: 1.5;
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+}
+
+.admin-pet-description {
+    white-space: pre-line;
+}
+
+.admin-pet-details-grid hr {
+    border-color: #dce9df;
+    opacity: 1;
+}
+
+@media (max-width: 575.98px) {
+    .admin-pet-details-grid {
+        row-gap: 0.85rem;
+    }
+}
+
+/* ---------- Admin Pet Details actions ---------- */
+
+.admin-pet-back-btn,
+.admin-pet-hide-btn,
+.admin-pet-restore-btn {
+    padding: 0.6rem 1.1rem;
+    border-radius: 0.65rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Back to Manage Pets */
+
+.admin-pet-back-btn {
+    background-color: #edf7ef;
+    border: 1px solid #9dc9aa;
+    color: #23683c;
+}
+
+    .admin-pet-back-btn:hover {
+        background-color: #dceee0;
+        border-color: #75a984;
+        color: #1d6038;
+        transform: translateY(-2px);
+    }
+
+/* Hide Pet */
+
+.admin-pet-hide-btn {
+    background-color: #ffc107;
+    border: 1px solid #ffc107;
+    color: #302900;
+    font-weight: 600;
+}
+
+    .admin-pet-hide-btn:hover {
+        background-color: #e0a800;
+        border-color: #e0a800;
+        color: #302900;
+        transform: translateY(-2px);
+        box-shadow: 0 0.35rem 0.75rem rgb(255 193 7 / 18%);
+    }
+
+/* Restore Pet */
+
+.admin-pet-restore-btn {
+    background-color: #287b49;
+    border: 1px solid #287b49;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+    .admin-pet-restore-btn:hover {
+        background-color: #1d6038;
+        border-color: #1d6038;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 0.35rem 0.75rem rgb(39 99 58 / 15%);
+    }
+
+    /* Keyboard accessibility */
+
+    .admin-pet-back-btn:focus-visible,
+    .admin-pet-hide-btn:focus-visible,
+    .admin-pet-restore-btn:focus-visible {
+        outline: 2px solid #287b49;
+        outline-offset: 3px;
+    }
+
+/* Reduced-motion preference */
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-pet-back-btn,
+    .admin-pet-hide-btn,
+    .admin-pet-restore-btn {
+        transition: none;
+    }
+
+        .admin-pet-back-btn:hover,
+        .admin-pet-hide-btn:hover,
+        .admin-pet-restore-btn:hover {
+            transform: none;
+        }
+}

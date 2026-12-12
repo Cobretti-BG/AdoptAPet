@@ -1,100 +1,146 @@
-﻿
-@model AdoptAPet.Services.Common.DTOs.PetDto
+﻿@model AdoptAPet.Services.Common.DTOs.PetDto
 
 @{
     ViewData["Title"] = "Pet Details";
 }
 
 <div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>Pet Details</h1>
-        
-@if (Model.Status == AdoptAPet.Data.Models.Enums.PetStatus.Available)
-{
-    <div class="mt-4">
-        <form asp-area="Admin"
-              asp-controller="Pets"
-              asp-action="Hide"
-              asp-route-id="@Model.Id"
-              method="post">
 
-            @Html.AntiForgeryToken()
+    <div class="d-flex flex-column flex-sm-row
+        justify-content-between align-items-sm-center
+        gap-3 mb-4">
 
-            <button type="submit"
-                    class="btn btn-warning"
-                    onclick="return confirm('Are you sure you want to hide this pet listing? Pending adoption requests will be rejected.');">
-                Hide Pet
-            </button>
-        </form>
+        <h1 class="h2 mb-0">Pet Details</h1>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+
+            <a asp-area="Admin"
+               asp-controller="Pets"
+               asp-action="Index"
+               class="btn admin-pet-back-btn">
+                Back to Manage Pets
+            </a>
+
+            @if (Model.Status == AdoptAPet.Data.Models.Enums.PetStatus.Available)
+            {
+                <form asp-area="Admin"
+                      asp-controller="Pets"
+                      asp-action="Hide"
+                      asp-route-id="@Model.Id"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="btn admin-pet-hide-btn"
+                            onclick="return confirm('Are you sure you want to hide this pet listing? Pending adoption requests will be rejected.');">
+                        Hide Pet
+                    </button>
+                </form>
+            }
+
+            @if (Model.Status == AdoptAPet.Data.Models.Enums.PetStatus.Hidden)
+            {
+                <form asp-area="Admin"
+                      asp-controller="Pets"
+                      asp-action="Restore"
+                      asp-route-id="@Model.Id"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="btn admin-pet-restore-btn"
+                            onclick="return confirm('Are you sure you want to restore this pet listing?');">
+                        Restore Pet
+                    </button>
+                </form>
+            }
+
+        </div>
     </div>
-}
-
-@if (Model.Status == AdoptAPet.Data.Models.Enums.PetStatus.Hidden)
-{
-    <div class="mt-4">
-        <form asp-area="Admin"
-              asp-controller="Pets"
-              asp-action="Restore"
-              asp-route-id="@Model.Id"
-              method="post">
-
-            @Html.AntiForgeryToken()
-
-            <button type="submit"
-                    class="btn btn-success"
-                    onclick="return confirm('Are you sure you want to restore this pet listing?');">
-                Restore Pet
-            </button>
-        </form>
-    </div>
-}
-
-        <a asp-area="Admin"
-           asp-controller="Pets"
-           asp-action="Index"
-           class="btn btn-outline-secondary">
-            Back to Manage Pets
-        </a>
-    </div>
-
-    <div class="card shadow-sm">
+    <div class="card admin-pet-details-card shadow-sm">
         <div class="card-body">
-            <h2 class="h4 mb-4">
-                @(string.IsNullOrWhiteSpace(Model.Name)
-                    ? Model.Species
-                    : Model.Name)
-            </h2>
 
-            <dl class="row">
-                <dt class="col-sm-4">Pet ID</dt>
-                <dd class="col-sm-8">@Model.Id</dd>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+                <h2 class="h4 mb-0">
+                    @(string.IsNullOrWhiteSpace(Model.Name)
+                        ? Model.Species
+                        : Model.Name)
+                </h2>
 
-                <dt class="col-sm-4">Species</dt>
-                <dd class="col-sm-8">@Model.Species</dd>
+                @if (Model.Status == AdoptAPet.Data.Models.Enums.PetStatus.Available)
+                {
+                    <span class="badge rounded-pill text-bg-success">
+                        Available
+                    </span>
+                }
+                else if (Model.Status == AdoptAPet.Data.Models.Enums.PetStatus.Adopted)
+                {
+                    <span class="badge rounded-pill text-bg-secondary">
+                        Adopted
+                    </span>
+                }
+                else if (Model.Status == AdoptAPet.Data.Models.Enums.PetStatus.Hidden)
+                {
+                    <span class="badge rounded-pill text-bg-warning">
+                        Hidden
+                    </span>
+                }
+            </div>
 
-                <dt class="col-sm-4">Breed</dt>
-                <dd class="col-sm-8">@(Model.Breed ?? "Not specified")</dd>
+            <dl class="row g-3 admin-pet-details-grid mb-0">
 
-                <dt class="col-sm-4">Gender</dt>
-                <dd class="col-sm-8">@Model.Gender</dd>
+                <div class="col-12 col-sm-6">
+                    <dt>Pet ID</dt>
+                    <dd>@Model.Id</dd>
+                </div>
 
-                <dt class="col-sm-4">Location</dt>
-                <dd class="col-sm-8">@Model.Location</dd>
+                <div class="col-12 col-sm-6">
+                    <dt>Species</dt>
+                    <dd>@Model.Species</dd>
+                </div>
 
-                <dt class="col-sm-4">Status</dt>
-                <dd class="col-sm-8">@Model.Status</dd>
+                <div class="col-12 col-sm-6">
+                    <dt>Breed</dt>
+                    <dd>
+                        @(string.IsNullOrWhiteSpace(Model.Breed)
+                    ? "Not specified"
+                    : Model.Breed)
+                    </dd>
+                </div>
 
-                <dt class="col-sm-4">Owner ID</dt>
-                <dd class="col-sm-8">@Model.OwnerId</dd>
+                <div class="col-12 col-sm-6">
+                    <dt>Gender</dt>
+                    <dd>@Model.Gender</dd>
+                </div>
 
-                <dt class="col-sm-4">Created</dt>
-                <dd class="col-sm-8">
-                    @Model.CreatedOn.ToString("dd.MM.yyyy HH:mm")
-                </dd>
+                <div class="col-12 col-sm-6">
+                    <dt>Location</dt>
+                    <dd>@Model.Location</dd>
+                </div>
 
-                <dt class="col-sm-4">Description</dt>
-                <dd class="col-sm-8">@Model.Description</dd>
+                <div class="col-12 col-sm-6">
+                    <dt>Created</dt>
+                    <dd>@Model.CreatedOn.ToString("dd.MM.yyyy HH:mm")</dd>
+                </div>
+
+                <div class="col-12">
+                    <hr class="my-1" />
+                </div>
+
+                <div class="col-12">
+                    <dt>Owner ID</dt>
+                    <dd>@Model.OwnerId</dd>
+                </div>
+
+                <div class="col-12">
+                    <dt>Description</dt>
+                    <dd class="admin-pet-description">@Model.Description</dd>
+                </div>
+
             </dl>
         </div>
     </div>
+
 </div>
