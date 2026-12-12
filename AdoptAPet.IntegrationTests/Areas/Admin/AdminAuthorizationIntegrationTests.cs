@@ -14,10 +14,10 @@
             using CustomWebApplicationFactory factory = new();
 
             using HttpClient client = factory.CreateClient(new WebApplicationFactoryClientOptions
-                {
-                    AllowAutoRedirect = false,
-                    BaseAddress = new Uri("https://localhost")
-                });
+            {
+                AllowAutoRedirect = false,
+                BaseAddress = new Uri("https://localhost")
+            });
 
             // Act
             HttpResponseMessage response = await client.GetAsync("/Admin");
@@ -37,10 +37,10 @@
             using AuthenticatedWebApplicationFactory factory = new();
 
             using HttpClient client = factory.CreateClient(new WebApplicationFactoryClientOptions
-                {
-                    AllowAutoRedirect = false,
-                    BaseAddress = new Uri("https://localhost")
-                });
+            {
+                AllowAutoRedirect = false,
+                BaseAddress = new Uri("https://localhost")
+            });
 
             // Act
             HttpResponseMessage response = await client.GetAsync("/Admin");
@@ -56,6 +56,26 @@
             using AdminWebApplicationFactory factory = new();
 
             using HttpClient client = factory.CreateClient(new WebApplicationFactoryClientOptions
+            {
+                AllowAutoRedirect = false,
+                BaseAddress = new Uri("https://localhost")
+            });
+
+            // Act
+            HttpResponseMessage response = await client.GetAsync("/Admin");
+
+            // Assert
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task Index_WhenAdministrator_ShouldDisplayStatistics()
+        {
+            // Arrange
+            using AdminWebApplicationFactory factory = new();
+
+            using HttpClient client = factory.CreateClient(
+                new WebApplicationFactoryClientOptions
                 {
                     AllowAutoRedirect = false,
                     BaseAddress = new Uri("https://localhost")
@@ -66,6 +86,19 @@
 
             // Assert
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            string html = await response.Content.ReadAsStringAsync();
+
+            Assert.Contains("Administration Dashboard", html);
+            Assert.Contains("Platform statistics", html);
+
+            Assert.Contains("Total pets listed", html);
+            Assert.Contains("Success stories", html);
+            Assert.Contains("Available pets", html);
+            Assert.Contains("Pending requests", html);
+            Assert.Contains("Hidden listings", html);
+
+            Assert.Contains("Manage Pets", html);
         }
 
     }

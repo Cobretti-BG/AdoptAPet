@@ -1,33 +1,94 @@
-﻿@{
+﻿@model AdminDashboardViewModel
+
+@{
     ViewData["Title"] = "Admin Dashboard";
 }
 
-<div class="container mt-4">
-    <h1 class="mb-4">Administration Dashboard</h1>
+<div class="container py-4">
 
-    <p class="lead">
-        Welcome to the Adopt-A-Pet administration area.
-    </p>
+    <div class="mb-4">
+        <h1 class="admin-dashboard-title mb-2">
+            Administration Dashboard
+        </h1>
+        <p class="text-muted mb-0">
+            Overview of Adopt-A-Pet activity and administration.
+        </p>
+    </div>
 
-    <div class="row mt-4">
-        <div class="col-md-6 col-lg-4 mb-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title">Manage Pets</h5>
+    
+    <h2 class="admin-dashboard-section-title mb-3">
+        Platform statistics
+    </h2>
 
-                    <p class="card-text">
-                        Review all registered pets, including
-                        available and adopted animals.
+
+    <div class="admin-stats-grid mb-4">
+        <article class="admin-stat-card">
+            <div class="admin-stat-mainline">
+                <span class="admin-stat-icon" aria-hidden="true">🐾</span>
+                <span class="admin-stat-value">@Model.TotalPets</span>
+                <span class="admin-stat-label">Total pets listed</span>
+            </div>
+        </article>
+
+        <article class="admin-stat-card">
+            <div class="admin-stat-mainline">
+                <span class="admin-stat-icon" aria-hidden="true">💗</span>
+                <span class="admin-stat-value">@Model.AdoptedPets</span>
+                <span class="admin-stat-label">Success stories</span>
+            </div>
+        </article>
+
+        <article class="admin-stat-card">
+            <div class="admin-stat-mainline">
+                <span class="admin-stat-icon" aria-hidden="true">🏡</span>
+                <span class="admin-stat-value">@Model.AvailablePets</span>
+                <span class="admin-stat-label">Available pets</span>
+            </div>
+        </article>
+
+        <article class="admin-stat-card">
+            <div class="admin-stat-mainline">
+                <span class="admin-stat-icon" aria-hidden="true">⏳</span>
+                <span class="admin-stat-value">@Model.PendingRequests</span>
+                <span class="admin-stat-label">Pending requests</span>
+            </div>
+        </article>
+
+        <article class="admin-stat-card admin-stat-moderation">
+            <div class="admin-stat-mainline">
+                <span class="admin-stat-icon" aria-hidden="true">🛡️</span>
+                <span class="admin-stat-value">@Model.HiddenPets</span>
+                <span class="admin-stat-label">Hidden listings</span>
+            </div>
+        </article>
+    </div>
+
+    
+    <h2 class="admin-dashboard-section-title mb-3">
+        Management
+    </h2>
+
+
+    <div class="row">
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card admin-management-card h-100 shadow-sm">
+                <div class="card-body p-4 d-flex flex-column">
+                    <h3 class="h5">Manage Pets</h3>
+
+                    <p class="text-secondary mb-4">
+                        Review registered pets, manage listing
+                        visibility, and moderate pet listings.
                     </p>
 
                     <a asp-area="Admin"
                        asp-controller="Pets"
                        asp-action="Index"
-                       class="btn btn-primary">
+                       class="btn admin-manage-btn mt-auto">
                         Manage Pets
                     </a>
                 </div>
             </div>
         </div>
     </div>
+
 </div>

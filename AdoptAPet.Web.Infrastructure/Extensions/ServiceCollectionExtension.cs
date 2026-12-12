@@ -1,13 +1,14 @@
 ﻿namespace AdoptAPet.Web.Infrastructure.Extensions
 {
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.DependencyInjection;
-    using Microsoft.AspNetCore.Identity;
-    using Microsoft.EntityFrameworkCore;
+    using AdoptAPet.Services.Common;
+    using AdoptAPet.Services.Core;
     
     using Data;
     using Data.Models;
-
+    using Microsoft.AspNetCore.Identity;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.DependencyInjection;
     using Services.Common.Contracts;
     using Services.Core.Services;
 
@@ -43,13 +44,13 @@
             return services;
         }
 
-
         public static IServiceCollection AddApplicationServices(
-        this IServiceCollection services)
+            this IServiceCollection services)
         {
             services.AddScoped<IPetService, PetService>();
             services.AddScoped<IAdoptionRequestService, AdoptionRequestService>();
             services.AddScoped<IPetModerationService, PetModerationService>();
+            services.AddScoped<IAdminStatisticsService, AdminStatisticsService>();
 
             return services;
         }
