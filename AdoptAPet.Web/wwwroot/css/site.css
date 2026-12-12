@@ -1292,3 +1292,38 @@ body {
             transform: none;
         }
 }
+
+/* ---------- Pet Delete confirmation button ---------- */
+
+.pet-delete-confirm-btn {
+    background-color: #dc3545;
+    border: 1px solid #dc3545;
+    color: #ffffff;
+    padding: 0.65rem 1.3rem;
+    border-radius: 0.65rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .pet-delete-confirm-btn:hover {
+        background-color: #b02a37;
+        border-color: #b02a37;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 0.35rem 0.75rem rgb(220 53 69 / 15%);
+    }
+
+    .pet-delete-confirm-btn:focus-visible {
+        outline: 2px solid #dc3545;
+        outline-offset: 3px;
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    .pet-delete-confirm-btn {
+        transition: none;
+    }
+
+        .pet-delete-confirm-btn:hover {
+            transform: none;
+        }
+}

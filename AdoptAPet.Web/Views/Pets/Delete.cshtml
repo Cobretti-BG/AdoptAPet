@@ -46,17 +46,20 @@
         <form asp-action="DeleteConfirmed"
               asp-route-id="@Model.Id"
               method="post">
+
             <div class="d-flex flex-wrap gap-2">
-                <button type="submit" class="btn btn-danger">
+                <button type="submit"
+                        class="btn pet-delete-confirm-btn">
                     Delete listing
                 </button>
 
                 <a asp-action="Details"
                    asp-route-id="@Model.Id"
-                   class="btn btn-outline-secondary">
+                   class="btn pet-form-cancel-btn">
                     Cancel
                 </a>
             </div>
+
         </form>
     </div>
 </div>
