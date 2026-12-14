@@ -1,19 +1,20 @@
 ﻿namespace AdoptAPet.IntegrationTests
 {
-    using AdoptAPet.Services.Common.Contracts;
-    using AdoptAPet.Services.Common.Results;
-    using Data;
-    using Data.Models;
-    using Data.Models.Enums;
-    using Helpers;
     using Microsoft.AspNetCore.Mvc.Testing;
     using Microsoft.Extensions.DependencyInjection;
     using System;
     using System.Collections.Generic;
     using System.Net;
-    using System.Text;
     using System.Text.RegularExpressions;
 
+    using Services.Common.Contracts;
+    using Services.Common.Results;
+
+    using Data;
+    using Data.Models;
+    using Data.Models.Enums;
+
+    using Helpers;
     public class PetsDeleteIntegrationTests
     {
         [Fact]

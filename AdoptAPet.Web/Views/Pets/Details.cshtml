@@ -132,6 +132,24 @@
                            class="btn pet-adopt-btn">
                             Apply to adopt
                         </a>
+                    
+                        <form asp-controller="Favorites"
+                              asp-action="Add"
+                              method="post"
+                              class="d-inline">
+                    
+                            @Html.AntiForgeryToken()
+                    
+                            <input type="hidden"
+                                   name="petId"
+                                   value="@Model.Id" />
+                    
+                            <button type="submit"
+                                    class="btn pet-favorite-btn">
+                                <span aria-hidden="true">♡</span>
+                                Add to Favorites
+                            </button>
+                        </form>
                     }
                     else
                     {

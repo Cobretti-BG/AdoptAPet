@@ -1176,5 +1176,62 @@
             Assert.NotNull(savedRequest);
             Assert.Equal(AdoptionRequestStatus.Rejected, savedRequest.Status);
         }
+
+        [Fact]
+        public async Task DeleteAsync_WithExistingFavorites_ShouldRemovePetAndFavorites()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "owner@test.com",
+                Email = "owner@test.com"
+            };
+
+            ApplicationUser user = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "user@test.com",
+                Email = "user@test.com"
+            };
+
+            database.Context.Users.AddRange(owner, user);
+
+            Pet pet = new Pet
+            {
+                Species = "Dog",
+                Description = "A friendly dog.",
+                Location = "Sofia",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id
+            };
+
+            database.Context.Pets.Add(pet);
+            await database.Context.SaveChangesAsync();
+
+            database.Context.PetFavorites.Add(new PetFavorite
+            {
+                UserId = user.Id,
+                PetId = pet.Id
+            });
+
+            await database.Context.SaveChangesAsync();
+
+            PetService service = new PetService(database.Context);
+
+            // Act
+            ServiceResult result = await service.DeleteAsync(pet.Id, owner.Id);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+
+            using ApplicationDbContext verificationContext = database.CreateContext();
+
+            Assert.False(await verificationContext.Pets.AnyAsync(p => p.Id == pet.Id));
+
+            Assert.False(await verificationContext.PetFavorites.AnyAsync(f => f.PetId == pet.Id));
+        }
     }
 }

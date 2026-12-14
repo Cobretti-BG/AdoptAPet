@@ -19,5 +19,8 @@
         public const string PetNotHidden = "PetNotHidden";
         public const string PetCannotBeHidden = "PetCannotBeHidden";
         public const string ConcurrencyConflict = "ConcurrencyConflict";
+        public const string FavoriteAlreadyExists = "FavoriteAlreadyExists";
+        public const string FavoriteNotFound = "FavoriteNotFound";
+
     }
 }

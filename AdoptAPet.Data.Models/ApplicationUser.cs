@@ -5,7 +5,11 @@
     {
         public ICollection<Pet> Pets { get; set; }
             = new List<Pet>();
+
         public ICollection<AdoptionRequest> AdoptionRequests { get; set; }
             = new List<AdoptionRequest>();
+
+        public ICollection<PetFavorite> Favorites { get; set; }
+            = new List<PetFavorite>();
     }
 }

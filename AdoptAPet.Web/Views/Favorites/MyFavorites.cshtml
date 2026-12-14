@@ -1,0 +1,113 @@
+﻿@model IEnumerable<AdoptAPet.Web.ViewModels.Pets.PetListingViewModel>
+
+@{
+    ViewData["Title"] = "My Favorites";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center gap-3 mb-4">
+
+        <h1 class="mb-0">My Favorites</h1>
+
+        <a asp-controller="Pets"
+           asp-action="Index"
+           class="btn pet-form-cancel-btn">
+            Browse Pets
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <h2 class="h4 mb-3">No favorite pets yet</h2>
+
+            <p class="text-muted mb-4">
+                When you find a pet you like, save it to your
+                favorites so you can easily find it again.
+            </p>
+
+            <a asp-controller="Pets"
+               asp-action="Index"
+               class="btn pet-card-details-btn">
+                Find a Pet
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            @foreach (var pet in Model)
+            {
+                <div class="col-12 col-md-6 col-lg-4">
+
+                    <div class="card pet-card h-100">
+
+                        <img src="@pet.ImageUrl"
+                             class="card-img-top favorite-pet-image"
+                             alt="@(pet.Name ?? pet.Species)"
+                             onerror="this.onerror=null;this.src='/images/pet-placeholder.png';" />
+
+                        <div class="card-body d-flex flex-column">
+
+                            <h2 class="h5 card-title">
+                                @(string.IsNullOrWhiteSpace(pet.Name)
+                                    ? pet.Species
+                                    : pet.Name)
+                            </h2>
+
+                            <p class="card-text mb-2">
+                                <strong>Species:</strong> @pet.Species
+                            </p>
+
+                            @if (!string.IsNullOrWhiteSpace(pet.Breed))
+                            {
+                                <p class="card-text mb-2">
+                                    <strong>Breed:</strong> @pet.Breed
+                                </p>
+                            }
+
+                            <p class="card-text mb-2">
+                                <strong>Gender:</strong> @pet.Gender
+                            </p>
+
+                            <p class="card-text mb-3">
+                                <strong>Location:</strong> @pet.Location
+                            </p>
+
+                            <div class="mt-auto d-grid gap-2">
+
+                                <a asp-controller="Pets"
+                                   asp-action="Details"
+                                   asp-route-id="@pet.Id"
+                                   class="btn pet-card-details-btn">
+                                    View Details
+                                </a>
+
+                                <form asp-controller="Favorites"
+                                      asp-action="Remove"
+                                      method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="petId"
+                                           value="@pet.Id" />
+
+                                    <button type="submit"
+                                            class="btn btn-outline-danger w-100">
+                                        Remove from Favorites
+                                    </button>
+                                </form>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+        </div>
+    }
+</div>

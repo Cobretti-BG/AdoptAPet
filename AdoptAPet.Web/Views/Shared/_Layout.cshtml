@@ -50,7 +50,17 @@
                                 Browse Pets
                             </a>
                         </li>
-
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-area=""
+                                   asp-controller="Favorites"
+                                   asp-action="MyFavorites">
+                                    My Favorites
+                                </a>
+                            </li>
+                        }
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">

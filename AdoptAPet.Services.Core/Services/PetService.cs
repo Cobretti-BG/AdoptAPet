@@ -350,16 +350,22 @@
                     ServiceErrorKeys.PetHasAdoptionRequests,
                     ServiceErrorMessages.PetHasAdoptionRequests);
             }
-                        
+
             List<AdoptionRequest> requests = await context.AdoptionRequests
                 .Where(request => request.PetId == id)
                 .ToListAsync();
 
+            List<PetFavorite> favorites = await context.PetFavorites
+                .Where(favorite => favorite.PetId == id)
+                .ToListAsync();
+
             context.AdoptionRequests.RemoveRange(requests);
+            context.PetFavorites.RemoveRange(favorites);
             context.Pets.Remove(pet);
 
             await context.SaveChangesAsync();
-            
+
+
 
             return ServiceResult.Success();
         }

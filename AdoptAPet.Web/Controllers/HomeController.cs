@@ -30,7 +30,6 @@ namespace AdoptAPet.Web.Controllers
             return View(model);
         }
 
-        [HttpGet]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult NotFoundPage()
         {

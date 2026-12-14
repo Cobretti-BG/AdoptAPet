@@ -26,5 +26,7 @@
         public const string PetCannotBeHidden = "This pet listing cannot be hidden in its current status.";
         public const string HiddenPetCannotBeDeleted = "This pet listing has been hidden by an administrator and cannot be deleted.";
         public const string ConcurrencyConflict = "This pet listing was modified by another operation. Please refresh the page and try again.";
+        public const string FavoriteAlreadyExists =" You have already added this pet to your favorites.";
+        public const string FavoriteNotFound = "This pet is not in your favorites.";
     }
 }

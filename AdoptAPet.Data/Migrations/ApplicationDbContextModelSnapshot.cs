@@ -187,6 +187,34 @@ namespace AdoptAPet.Data.Migrations
                     b.ToTable("Pets");
                 });
 
+            modelBuilder.Entity("AdoptAPet.Data.Models.PetFavorite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PetId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PetId");
+
+                    b.HasIndex("UserId", "PetId")
+                        .IsUnique();
+
+                    b.ToTable("PetFavorites");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -354,6 +382,25 @@ namespace AdoptAPet.Data.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("AdoptAPet.Data.Models.PetFavorite", b =>
+                {
+                    b.HasOne("AdoptAPet.Data.Models.Pet", "Pet")
+                        .WithMany("Favorites")
+                        .HasForeignKey("PetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AdoptAPet.Data.Models.ApplicationUser", "User")
+                        .WithMany("Favorites")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pet");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -409,12 +456,16 @@ namespace AdoptAPet.Data.Migrations
                 {
                     b.Navigation("AdoptionRequests");
 
+                    b.Navigation("Favorites");
+
                     b.Navigation("Pets");
                 });
 
             modelBuilder.Entity("AdoptAPet.Data.Models.Pet", b =>
                 {
                     b.Navigation("AdoptionRequests");
+
+                    b.Navigation("Favorites");
                 });
 #pragma warning restore 612, 618
         }

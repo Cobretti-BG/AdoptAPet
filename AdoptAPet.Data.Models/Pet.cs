@@ -33,5 +33,8 @@
 
         public ICollection<AdoptionRequest> AdoptionRequests { get; set; }
             = new List<AdoptionRequest>();
+
+        public ICollection<PetFavorite> Favorites { get; set; }
+            = new List<PetFavorite>();
     }
 }
