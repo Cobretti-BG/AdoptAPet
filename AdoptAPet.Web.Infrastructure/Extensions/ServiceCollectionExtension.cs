@@ -51,6 +51,7 @@
             services.AddScoped<IPetModerationService, PetModerationService>();
             services.AddScoped<IAdminStatisticsService, AdminStatisticsService>();
             services.AddScoped<IPetFavoriteService, PetFavoriteService>();
+            services.AddScoped<IPetReportService, PetReportService>();
 
             return services;
         }

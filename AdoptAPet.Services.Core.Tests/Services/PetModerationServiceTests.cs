@@ -464,5 +464,144 @@
 
             Assert.Equal(PetStatus.Hidden, savedPet.Status);
         }
+
+        [Fact]
+        public async Task HideAsync_WithPendingReports_ShouldResolveReportsAndRejectRequests()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "owner@test.com",
+                Email = "owner@test.com"
+            };
+
+            ApplicationUser reporter1 = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "reporter1@test.com",
+                Email = "reporter1@test.com"
+            };
+
+            ApplicationUser reporter2 = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "reporter2@test.com",
+                Email = "reporter2@test.com"
+            };
+
+            ApplicationUser applicant = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "applicant@test.com",
+                Email = "applicant@test.com"
+            };
+
+            database.Context.Users.AddRange(owner, reporter1, reporter2, applicant);
+
+            Pet pet = new Pet
+            {
+                Name = "Buddy",
+                Species = "Dog",
+                Description = "A friendly dog looking for a home.",
+                Location = "Sofia",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id
+            };
+
+            database.Context.Pets.Add(pet);
+            await database.Context.SaveChangesAsync();
+
+            DateTime dismissedOn = DateTime.UtcNow.AddDays(-2);
+
+            PetReport pending1 = new PetReport
+            {
+                PetId = pet.Id,
+                ReporterId = reporter1.Id,
+                Reason = PetReportReason.SuspiciousListing,
+                Status = PetReportStatus.Pending
+            };
+
+            PetReport pending2 = new PetReport
+            {
+                PetId = pet.Id,
+                ReporterId = reporter2.Id,
+                Reason = PetReportReason.MisleadingInformation,
+                Status = PetReportStatus.Pending
+            };
+
+            PetReport dismissed = new PetReport
+            {
+                PetId = pet.Id,
+                ReporterId = reporter1.Id,
+                Reason = PetReportReason.Other,
+                Status = PetReportStatus.Dismissed,
+                ReviewedOn = dismissedOn
+            };
+
+            AdoptionRequest request = new AdoptionRequest
+            {
+                PetId = pet.Id,
+                ApplicantId = applicant.Id,
+                Message = "I would like to adopt Buddy.",
+                Status = AdoptionRequestStatus.Pending
+            };
+
+            database.Context.PetReports.AddRange(pending1, pending2, dismissed);
+
+            database.Context.AdoptionRequests.Add(request);
+
+            await database.Context.SaveChangesAsync();
+
+            PetModerationService service = new PetModerationService(database.Context);
+
+            // Act
+            ServiceResult result = await service.HideAsync(pet.Id);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+
+            using ApplicationDbContext verificationContext = database.CreateContext();
+
+            Pet savedPet = await verificationContext.Pets
+                .AsNoTracking()
+                .SingleAsync(p => p.Id == pet.Id);
+
+            Assert.Equal(PetStatus.Hidden, savedPet.Status);
+
+            PetReport[] savedReports = await verificationContext.PetReports
+                .AsNoTracking()
+                .Where(r => r.PetId == pet.Id)
+                .ToArrayAsync();
+
+            Assert.Equal(3, savedReports.Length);
+
+            PetReport[] resolvedReports = savedReports
+                .Where(r => r.Status == PetReportStatus.Resolved)
+                .ToArray();
+
+            Assert.Equal(2, resolvedReports.Length);
+
+            Assert.All(resolvedReports, report =>
+            {
+                Assert.NotNull(report.ReviewedOn);
+                Assert.True(report.ReviewedOn <= DateTime.UtcNow);
+            });
+
+            Assert.Single(resolvedReports.Select(r => r.ReviewedOn).Distinct());
+
+            PetReport savedDismissed = Assert.Single(savedReports, r => r.Status == PetReportStatus.Dismissed);
+
+            Assert.Equal(dismissedOn, savedDismissed.ReviewedOn);
+
+            AdoptionRequest savedRequest = await verificationContext.AdoptionRequests
+                    .AsNoTracking()
+                    .SingleAsync(r => r.Id == request.Id);
+
+            Assert.Equal(AdoptionRequestStatus.Rejected, savedRequest.Status);
+        }
+
     }
 }

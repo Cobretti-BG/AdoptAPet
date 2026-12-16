@@ -14,6 +14,9 @@
 
         public DbSet<PetFavorite> PetFavorites { get; set; } = null!;
 
+        public DbSet<PetReport> PetReports { get; set; } = null!;
+
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);

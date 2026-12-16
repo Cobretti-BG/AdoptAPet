@@ -1233,5 +1233,67 @@
 
             Assert.False(await verificationContext.PetFavorites.AnyAsync(f => f.PetId == pet.Id));
         }
+
+        [Fact]
+        public async Task DeleteAsync_WithAssociatedReports_ShouldRemovePetAndReports()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "owner@test.com",
+                Email = "owner@test.com"
+            };
+
+            ApplicationUser reporter = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "reporter@test.com",
+                Email = "reporter@test.com"
+            };
+
+            database.Context.Users.AddRange(owner, reporter);
+
+            Pet pet = new Pet
+            {
+                Name = "Buddy",
+                Species = "Dog",
+                Description = "A friendly dog looking for a home.",
+                Location = "Sofia",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id
+            };
+
+            database.Context.Pets.Add(pet);
+            await database.Context.SaveChangesAsync();
+
+            PetReport report = new PetReport
+            {
+                PetId = pet.Id,
+                ReporterId = reporter.Id,
+                Reason = PetReportReason.SuspiciousListing,
+                Description = "This listing needs review.",
+                Status = PetReportStatus.Pending
+            };
+
+            database.Context.PetReports.Add(report);
+            await database.Context.SaveChangesAsync();
+
+            PetService service = new PetService(database.Context);
+
+            // Act
+            ServiceResult result = await service.DeleteAsync(pet.Id, owner.Id);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+
+            using ApplicationDbContext verificationContext = database.CreateContext();
+
+            Assert.False(await verificationContext.Pets.AnyAsync(p => p.Id == pet.Id));
+
+            Assert.False(await verificationContext.PetReports.AnyAsync(r => r.PetId == pet.Id));
+        }
     }
 }

@@ -159,5 +159,40 @@
 
             return ServiceResult.Success();
         }
+
+        public async Task<ServiceResult<bool>> IsFavoriteAsync(int petId, string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return ServiceResult<bool>.Failure(ServiceErrorKeys.UserNotAuthenticated, ServiceErrorMessages.UserNotAuthenticated);
+            }
+
+            bool userExists = await context.Users
+                .AnyAsync(u => u.Id == userId);
+
+            if (!userExists)
+            {
+                return ServiceResult<bool>.Failure(ServiceErrorKeys.UserNotFound, ServiceErrorMessages.UserNotFound);
+            }
+
+            if (petId <= 0)
+            {
+                return ServiceResult<bool>.Failure(ServiceErrorKeys.PetNotFound, ServiceErrorMessages.PetNotFound);
+            }
+
+            bool petExists = await context.Pets
+                .AnyAsync(p => p.Id == petId);
+
+            if (!petExists)
+            {
+                return ServiceResult<bool>.Failure(ServiceErrorKeys.PetNotFound, ServiceErrorMessages.PetNotFound);
+            }
+
+            bool isFavorite = await context.PetFavorites
+                .AsNoTracking()
+                .AnyAsync(f => f.PetId == petId && f.UserId == userId);
+
+            return ServiceResult<bool>.Success(isFavorite);
+        }
     }
 }

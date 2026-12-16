@@ -36,5 +36,8 @@
 
         public ICollection<PetFavorite> Favorites { get; set; }
             = new List<PetFavorite>();
+
+        public ICollection<PetReport> Reports { get; set; }
+            = new List<PetReport>();
     }
 }

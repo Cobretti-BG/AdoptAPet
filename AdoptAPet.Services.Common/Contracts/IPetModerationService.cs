@@ -1,6 +1,6 @@
 ﻿namespace AdoptAPet.Services.Common.Contracts
 {
-    using AdoptAPet.Services.Common.Results;
+    using Results;
 
     public interface IPetModerationService
     {

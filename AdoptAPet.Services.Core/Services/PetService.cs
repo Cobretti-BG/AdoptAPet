@@ -359,13 +359,16 @@
                 .Where(favorite => favorite.PetId == id)
                 .ToListAsync();
 
-            context.AdoptionRequests.RemoveRange(requests);
+            List<PetReport> reports = await context.PetReports
+                .Where(r => r.PetId == id)
+                .ToListAsync();
+
             context.PetFavorites.RemoveRange(favorites);
+            context.AdoptionRequests.RemoveRange(requests);
+            context.PetReports.RemoveRange(reports);
             context.Pets.Remove(pet);
 
             await context.SaveChangesAsync();
-
-
 
             return ServiceResult.Success();
         }

@@ -18,7 +18,7 @@ html {
 }
 
 body {
-    margin-bottom: 60px;
+    /*margin-bottom: 60px;*/
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -516,6 +516,17 @@ body {
     }
 
 
+
+/* ---------- Global illustrated background ---------- */
+
+body.app-body {
+    background-color: #f5faef;
+    background-image: url("/images/home/paw-pattern.svg"), radial-gradient( ellipse at 10% 85%, rgba(194, 224, 172, 0.22), transparent 35% ), radial-gradient( ellipse at 90% 15%, rgba(207, 234, 195, 0.25), transparent 35% ), linear-gradient( 180deg, #fcfdf9 0%, #f5faef 100% );
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+    background-size: 240px 220px, cover, cover, cover;
+    background-attachment: scroll, fixed, fixed, fixed;
+}
+
 /* ---------- Home page illustrated scene ---------- */
 
 .home-scene {
@@ -523,11 +534,8 @@ body {
     isolation: isolate;
     min-height: calc(100vh - 160px);
     overflow: hidden;
-    background-image: url("/images/home/paw-pattern.svg"), radial-gradient(ellipse at 10% 85%, rgba(194, 224, 172, 0.22), transparent 35%), radial-gradient(ellipse at 90% 15%, rgba(207, 234, 195, 0.25), transparent 35%), linear-gradient(180deg, #fcfdf9 0%, #f5faef 100%);
-    background-repeat: repeat, no-repeat, no-repeat, no-repeat;
-    background-size: 240px 220px, cover, cover, cover;
+    background: transparent;
 }
-
     .home-scene > .container {
         position: relative;
         z-index: 1;
@@ -632,19 +640,20 @@ body {
 }
 
 
-
 /* ---------- Fixed homepage animals ---------- */
 
 .home-dog-fixed,
 .home-cat-fixed {
     position: fixed;
-    bottom: 0;
+    /* Adjusted when the footer enters the viewport. */
+    bottom: var(--animal-footer-offset, 0px);
     width: clamp(110px, 10vw, 180px);
     height: auto;
     z-index: 2;
     pointer-events: none;
     user-select: none;
 }
+
 
 .home-dog-fixed {
     left: 0;
@@ -1221,7 +1230,7 @@ body {
 
 /* ---------- Owner Adoption Requests empty state ---------- */
 
-.owner-requests-empty-state {t
+.owner-requests-empty-state {
     background-color: #f4faf5;
     border-color: #cfe3d3;
 }
@@ -1778,4 +1787,194 @@ body {
     .favorite-pet-image {
         height: 240px;
     }
+}
+
+/* Discreet reporting action on Pet Details */
+.pet-report-action {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e4eee6;
+}
+
+.pet-report-link {
+    color: #78867c;
+    font-size: 0.8rem;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+    .pet-report-link:hover,
+    .pet-report-link:focus-visible {
+        color: #a34a4a;
+        text-decoration: underline;
+    }
+
+
+/* Admin Pet Reports */
+
+.admin-reports-table {
+    border: 1px solid #d5e7d8;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+    .admin-reports-table thead th {
+        background-color: #e4f2e7;
+        color: #285d38;
+        font-weight: 600;
+        padding: 0.9rem;
+        border-bottom: 2px solid #c8dfce;
+    }
+
+    .admin-reports-table tbody td {
+        padding: 0.9rem;
+        vertical-align: middle;
+    }
+
+    .admin-reports-table tbody tr:hover td {
+        background-color: #f0f8f1;
+    }
+
+    .admin-reports-table .report-description {
+        min-width: 180px;
+        max-width: 350px;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    .admin-reports-table td a {
+        color: #2b7042;
+    }
+
+        .admin-reports-table td a:hover {
+            color: #174e29;
+            text-decoration: underline !important;
+        }
+
+/* ---------- Solid pale-green outline buttons ---------- */
+
+.app-content .btn-outline-success {
+    background-color: #edf7eb;
+    border-color: #8dbb98;
+    color: #28643c;
+}
+
+    .app-content .btn-outline-success:hover {
+        background-color: #d7edda;
+        border-color: #5e9f71;
+        color: #205431;
+    }
+
+    .app-content .btn-outline-success:focus-visible {
+        background-color: #d7edda;
+        border-color: #5e9f71;
+        color: #205431;
+    }
+
+/* ---------- Adopt-A-Pet footer ---------- */
+
+.app-footer {
+    position: relative;
+    z-index: 3;
+    background-color: #e2efe0;
+    border-top: 1px solid #c5ddc8;
+    color: #365b40;
+    flex-shrink: 0;
+}
+
+.app-footer-brand {
+    color: #28643c;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+}
+
+    .app-footer-brand span {
+        margin-right: 0.3rem;
+    }
+
+.app-footer-message {
+    color: #617767;
+    font-size: 0.9rem;
+}
+
+    .app-footer-message span {
+        color: #b65b68;
+    }
+
+.app-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem;
+}
+
+    .app-footer-links a {
+        color: #386e47;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+        .app-footer-links a:hover,
+        .app-footer-links a:focus-visible {
+            color: #205330;
+            text-decoration: underline;
+        }
+
+.app-footer-bottom {
+    border-top: 1px solid #cadfc9;
+    color: #718475;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+@media (max-width: 767.98px) {
+    .app-footer-links {
+        gap: 0.75rem 1.25rem;
+    }
+}
+
+/* ---------- Overall page layout ---------- */
+
+body.app-body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding-bottom: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-content {
+    flex: 1 0 auto;
+    min-width: 0;
+}
+
+.app-footer {
+    flex-shrink: 0;
+}
+
+/* ---------- Selected favorite state ---------- */
+
+.pet-favorite-btn.pet-favorite-selected {
+    background-color: #f9e9ec;
+    border-color: #d7a0aa;
+    color: #a23e57;
+    opacity: 1;
+    cursor: default;
+}
+
+    .pet-favorite-btn.pet-favorite-selected:disabled {
+        background-color: #f9e9ec;
+        border-color: #d7a0aa;
+        color: #a23e57;
+        opacity: 1;
+    }
+
+.pet-favorite-selected span {
+    color: #c44865;
+    font-size: 1.1em;
 }

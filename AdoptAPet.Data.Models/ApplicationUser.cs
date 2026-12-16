@@ -11,5 +11,8 @@
 
         public ICollection<PetFavorite> Favorites { get; set; }
             = new List<PetFavorite>();
+
+        public ICollection<PetReport> SubmittedReports { get; set; }
+            = new List<PetReport>();
     }
 }

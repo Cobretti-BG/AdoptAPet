@@ -215,6 +215,48 @@ namespace AdoptAPet.Data.Migrations
                     b.ToTable("PetFavorites");
                 });
 
+            modelBuilder.Entity("AdoptAPet.Data.Models.PetReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("PetId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Reason")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReporterId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("ReviewedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PetId");
+
+                    b.HasIndex("ReporterId", "PetId")
+                        .IsUnique()
+                        .HasFilter("[Status] = 0");
+
+                    b.ToTable("PetReports");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -401,6 +443,25 @@ namespace AdoptAPet.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("AdoptAPet.Data.Models.PetReport", b =>
+                {
+                    b.HasOne("AdoptAPet.Data.Models.Pet", "Pet")
+                        .WithMany("Reports")
+                        .HasForeignKey("PetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AdoptAPet.Data.Models.ApplicationUser", "Reporter")
+                        .WithMany("SubmittedReports")
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pet");
+
+                    b.Navigation("Reporter");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -459,6 +520,8 @@ namespace AdoptAPet.Data.Migrations
                     b.Navigation("Favorites");
 
                     b.Navigation("Pets");
+
+                    b.Navigation("SubmittedReports");
                 });
 
             modelBuilder.Entity("AdoptAPet.Data.Models.Pet", b =>
@@ -466,6 +529,8 @@ namespace AdoptAPet.Data.Migrations
                     b.Navigation("AdoptionRequests");
 
                     b.Navigation("Favorites");
+
+                    b.Navigation("Reports");
                 });
 #pragma warning restore 612, 618
         }

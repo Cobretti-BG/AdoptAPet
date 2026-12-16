@@ -21,6 +21,9 @@
         public const string ConcurrencyConflict = "ConcurrencyConflict";
         public const string FavoriteAlreadyExists = "FavoriteAlreadyExists";
         public const string FavoriteNotFound = "FavoriteNotFound";
-
+        public const string ReportAlreadyPending = "ReportAlreadyPending";
+        public const string ReportNotFound = "ReportNotFound";
+        public const string ReportAlreadyReviewed = "ReportAlreadyReviewed";
+        public const string CannotReportOwnPet = "CannotReportOwnPet";
     }
 }

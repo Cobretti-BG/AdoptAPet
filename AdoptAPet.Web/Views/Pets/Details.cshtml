@@ -132,24 +132,36 @@
                            class="btn pet-adopt-btn">
                             Apply to adopt
                         </a>
-                    
-                        <form asp-controller="Favorites"
-                              asp-action="Add"
-                              method="post"
-                              class="d-inline">
-                    
-                            @Html.AntiForgeryToken()
-                    
-                            <input type="hidden"
-                                   name="petId"
-                                   value="@Model.Id" />
-                    
-                            <button type="submit"
-                                    class="btn pet-favorite-btn">
-                                <span aria-hidden="true">♡</span>
-                                Add to Favorites
+                        @if (Model.IsFavorite)
+                        {
+                            <button type="button"
+                                    class="btn pet-favorite-btn pet-favorite-selected"
+                                    disabled
+                                    aria-label="This pet is already in your favorites">
+                                <span aria-hidden="true">♥</span>
+                                In Favorites
                             </button>
-                        </form>
+                        }
+                        else
+                        {
+                            <form asp-controller="Favorites"
+                                  asp-action="Add"
+                                  method="post"
+                                  class="d-inline">
+                        
+                                @Html.AntiForgeryToken()
+                        
+                                <input type="hidden"
+                                       name="petId"
+                                       value="@Model.Id" />
+                        
+                                <button type="submit"
+                                        class="btn pet-favorite-btn">
+                                    <span aria-hidden="true">♡</span>
+                                    Add to Favorites
+                                </button>
+                            </form>
+                        }
                     }
                     else
                     {
@@ -163,38 +175,51 @@
                             Apply to adopt
                         </a>
                     }
+                    
+                }
+                @if (Model.IsOwner)
+                {
+                    <a asp-controller="AdoptionRequests"
+                       asp-action="ForMyPets"
+                       asp-route-petId="@Model.Id"
+                       class="btn btn-outline-success pet-owner-action-btn">
+                        View adoption requests
+                    </a>
+                
+                    @if (Model.Status == PetStatus.Available)
+                    {
+                        <a asp-action="Edit"
+                           asp-route-id="@Model.Id"
+                           class="btn btn-outline-secondary pet-owner-action-btn">
+                            Edit listing
+                        </a>
+                    }
+                
+                    @if (Model.Status != PetStatus.Hidden)
+                    {
+                        <a asp-action="Delete"
+                           asp-route-id="@Model.Id"
+                           class="btn btn-outline-danger pet-owner-action-btn">
+                            Delete listing
+                        </a>
+                    }
                 }
 
-
-@if (Model.IsOwner)
-{
-    <a asp-controller="AdoptionRequests"
-       asp-action="ForMyPets"
-       asp-route-petId="@Model.Id"
-       class="btn btn-outline-success pet-owner-action-btn">
-        View adoption requests
-    </a>
-
-    @if (Model.Status == PetStatus.Available)
-    {
-        <a asp-action="Edit"
-           asp-route-id="@Model.Id"
-           class="btn btn-outline-secondary pet-owner-action-btn">
-            Edit listing
-        </a>
-    }
-
-    @if (Model.Status != PetStatus.Hidden)
-    {
-        <a asp-action="Delete"
-           asp-route-id="@Model.Id"
-           class="btn btn-outline-danger pet-owner-action-btn">
-            Delete listing
-        </a>
-    }
-}
-
             </div>
+            @if (User.Identity?.IsAuthenticated == true
+                && Model.Status == PetStatus.Available
+                && !Model.IsOwner)
+            {
+                <div class="pet-report-action">
+                    <a asp-controller="PetReports"
+                       asp-action="Create"
+                       asp-route-petId="@Model.Id"
+                       class="pet-report-link">
+                        <span aria-hidden="true">⚑</span>
+                        Report this listing
+                    </a>
+                </div>
+            }
         </div>
     </div>
 </div>

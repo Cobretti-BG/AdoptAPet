@@ -20,7 +20,6 @@
         Platform statistics
     </h2>
 
-
     <div class="admin-stats-grid mb-4">
         <article class="admin-stat-card">
             <div class="admin-stat-mainline">
@@ -63,32 +62,48 @@
         </article>
     </div>
 
-    
-    <h2 class="admin-dashboard-section-title mb-3">
-        Management
-    </h2>
+<h2 class="admin-dashboard-section-title mb-3">
+    Management
+</h2>
 
+<div class="row g-4">
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card admin-management-card h-100 shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+                <h3 class="h5">Manage Pets</h3>
 
-    <div class="row">
-        <div class="col-12 col-md-6 col-lg-4">
-            <div class="card admin-management-card h-100 shadow-sm">
-                <div class="card-body p-4 d-flex flex-column">
-                    <h3 class="h5">Manage Pets</h3>
+                <p class="text-secondary mb-4">
+                    Review registered pets, manage listing
+                    visibility, and moderate pet listings.
+                </p>
 
-                    <p class="text-secondary mb-4">
-                        Review registered pets, manage listing
-                        visibility, and moderate pet listings.
-                    </p>
-
-                    <a asp-area="Admin"
-                       asp-controller="Pets"
-                       asp-action="Index"
-                       class="btn admin-manage-btn mt-auto">
-                        Manage Pets
-                    </a>
-                </div>
+                <a asp-area="Admin"
+                   asp-controller="Pets"
+                   asp-action="Index"
+                   class="btn admin-manage-btn mt-auto">
+                    Manage Pets
+                </a>
             </div>
         </div>
     </div>
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card admin-management-card h-100 shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+                <h3 class="h5">Manage Pet Reports</h3>
 
+                <p class="text-secondary mb-4">
+                    Review reports submitted by community members,
+                    dismiss reports, or hide inappropriate listings.
+                </p>
+
+                <a asp-area="Admin"
+                   asp-controller="PetReports"
+                   asp-action="Index"
+                   class="btn admin-manage-btn mt-auto">
+                    View Pet Reports
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
 </div>

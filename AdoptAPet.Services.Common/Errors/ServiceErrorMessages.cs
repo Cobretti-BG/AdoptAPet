@@ -28,5 +28,9 @@
         public const string ConcurrencyConflict = "This pet listing was modified by another operation. Please refresh the page and try again.";
         public const string FavoriteAlreadyExists =" You have already added this pet to your favorites.";
         public const string FavoriteNotFound = "This pet is not in your favorites.";
+        public const string ReportAlreadyPending = "You already have a pending report for this pet.";
+        public const string ReportNotFound = "The report could not be found.";
+        public const string ReportAlreadyReviewed = "This report has already been reviewed.";
+        public const string CannotReportOwnPet = "You cannot report your own pet listing.";
     }
 }

@@ -1,24 +1,29 @@
 ﻿namespace AdoptAPet.Web.Controllers
 {
-    using AdoptAPet.GCommon;
-    using Data.Models.Enums;
+    using System.Security.Claims;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using Services.Common.Contracts;
+
+    using Data.Models.Enums;
+    
     using Services.Common.DTOs;
     using Services.Common.Errors;
     using Services.Common.Results;
-    using System.Security.Claims;
-    using ViewModels.Admin;
+    using Services.Common.Contracts;
+    
     using ViewModels.Pets;
+
+    using GCommon;
 
     public class PetsController : Controller
     {
         private readonly IPetService petService;
+        private readonly IPetFavoriteService petFavoriteService;
 
-        public PetsController(IPetService petService)
+        public PetsController(IPetService petService, IPetFavoriteService petFavoriteService)
         {
             this.petService = petService;
+            this.petFavoriteService = petFavoriteService;
         }
 
         [HttpGet]
@@ -141,6 +146,22 @@
                 ImageUrl = petDto.ImageUrl,
                 Status = petDto.Status
             };
+
+            if (User.Identity?.IsAuthenticated == true && !viewModel.IsOwner)
+            {
+                string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+                if (!string.IsNullOrWhiteSpace(userId))
+                {
+                    ServiceResult<bool> favoriteResult = await petFavoriteService
+                        .IsFavoriteAsync(viewModel.Id, userId);
+
+                    if (favoriteResult.IsSuccess)
+                    {
+                        viewModel.IsFavorite = favoriteResult.Data;
+                    }
+                }
+            }
 
             return View(viewModel);
         }

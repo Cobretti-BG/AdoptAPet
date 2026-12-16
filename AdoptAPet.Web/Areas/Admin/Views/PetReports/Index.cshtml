@@ -1,0 +1,111 @@
+﻿
+@model IReadOnlyCollection<PetReportDto>
+
+@{
+    ViewData["Title"] = "Manage Pet Reports";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 mb-2">Pending Pet Reports</h1>
+            <p class="text-muted mb-0">
+                Review reports submitted by community members.
+            </p>
+        </div>
+
+        <a asp-area="Admin"
+           asp-controller="Home"
+           asp-action="Index"
+           class="btn btn-outline-success">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="mb-3">
+        <strong>Total pending reports:</strong> @Model.Count
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-success">
+            <strong>All caught up!</strong>
+            There are no pending pet reports to review.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle
+                          admin-reports-table">
+                <thead>
+                    <tr>
+                        <th>Pet</th>
+                        <th>Reason</th>
+                        <th>Description</th>
+                        <th>Submitted</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var report in Model)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-area="Admin"
+                                   asp-controller="Pets"
+                                   asp-action="Details"
+                                   asp-route-id="@report.PetId"
+                                   class="fw-semibold text-decoration-none">
+                                    @report.PetName
+                                </a>
+                            </td>
+
+                            <td>
+                                @Html.DisplayFor(_ => report.Reason)
+                            </td>
+                            <td class="report-description"><span>@(string.IsNullOrWhiteSpace(report.Description) ? "No additional details." : report.Description)</span></td>
+                            <td class="text-nowrap">
+                                @report.CreatedOn.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
+                            </td>
+
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <form asp-area="Admin"
+                                          asp-controller="PetReports"
+                                          asp-action="Dismiss"
+                                          asp-route-reportId="@report.Id"
+                                          method="post">
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-secondary"
+                                                onclick="return confirm('Dismiss this report?');">
+                                            Dismiss
+                                        </button>
+                                    </form>
+
+                                    <form asp-area="Admin"
+                                          asp-controller="PetReports"
+                                          asp-action="Resolve"
+                                          asp-route-reportId="@report.Id"
+                                          method="post">
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-warning"
+                                                onclick="return confirm('Resolve this report and hide the pet listing?');">
+                                            Resolve &amp; Hide
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -115,12 +115,56 @@
     </main>
 </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container py-3">
-            &copy; @DateTime.Now.Year - Adopt-A-Pet -
-            <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+
+<footer class="app-footer">
+    <div class="container py-4">
+
+        <div class="d-flex flex-column flex-md-row
+                    justify-content-between align-items-center
+                    gap-3">
+
+            <div class="text-center text-md-start">
+                <div class="app-footer-brand">
+                    <span aria-hidden="true">🐾</span>
+                    Adopt-A-Pet
+                </div>
+
+                <p class="app-footer-message mb-0">
+                    Every pet deserves a loving home.
+                    Every adoption begins a new story.
+                    <span aria-hidden="true">♥</span>
+                </p>
+            </div>
+
+            <div class="app-footer-links">
+                <a asp-area=""
+                   asp-controller="Home"
+                   asp-action="Index">
+                    Home
+                </a>
+
+                <a asp-area=""
+                   asp-controller="Pets"
+                   asp-action="Index">
+                    Browse Pets
+                </a>
+
+                <a asp-area=""
+                   asp-controller="Home"
+                   asp-action="Privacy">
+                    Privacy
+                </a>
+            </div>
         </div>
-    </footer>
+
+        <div class="app-footer-bottom mt-3 pt-3">
+            &copy; @DateTime.Now.Year Adopt-A-Pet.
+            Made with love for our furry friends.
+        </div>
+
+    </div>
+</footer>
+
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

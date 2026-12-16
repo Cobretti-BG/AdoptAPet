@@ -10,5 +10,7 @@
         Task<ServiceResult> RemoveFavoriteAsync(int petId, string userId);
 
         Task<ServiceResult<IReadOnlyCollection<PetDto>>> GetUserFavoritesAsync(string userId);
+
+        Task<ServiceResult<bool>> IsFavoriteAsync(int petId, string userId);
     }
 }

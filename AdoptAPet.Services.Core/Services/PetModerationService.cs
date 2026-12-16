@@ -2,7 +2,6 @@
 namespace AdoptAPet.Services.Core.Services
 {
     using Microsoft.EntityFrameworkCore;
-    using Microsoft.EntityFrameworkCore.Storage;
 
     using Data;
     using Data.Models;
@@ -46,9 +45,6 @@ namespace AdoptAPet.Services.Core.Services
                     ServiceErrorMessages.PetCannotBeHidden);
             }
 
-            // Update the pet and its pending adoption requests together.
-            await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync();
-
             pet.Status = PetStatus.Hidden;
 
             List<AdoptionRequest> pendingRequests = await context.AdoptionRequests
@@ -62,16 +58,26 @@ namespace AdoptAPet.Services.Core.Services
                 request.Status = AdoptionRequestStatus.Rejected;
             }
 
+            List<PetReport> pendingReports = await context.PetReports
+                .Where(r =>
+                    r.PetId == petId &&
+                    r.Status == PetReportStatus.Pending)
+                .ToListAsync();
+
+            DateTime reviewedOn = DateTime.UtcNow;
+
+            foreach (PetReport pendingReport in pendingReports)
+            {
+                pendingReport.Status = PetReportStatus.Resolved;
+                pendingReport.ReviewedOn = reviewedOn;
+            }
 
             try
             {
                 await context.SaveChangesAsync();
-                await transaction.CommitAsync();
             }
             catch (DbUpdateConcurrencyException)
             {
-                await transaction.RollbackAsync();
-
                 return ServiceResult.Failure(ServiceErrorKeys.ConcurrencyConflict, ServiceErrorMessages.ConcurrencyConflict);
             }
 
