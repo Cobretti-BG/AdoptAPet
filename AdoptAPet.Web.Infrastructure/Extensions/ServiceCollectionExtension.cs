@@ -29,6 +29,7 @@
         }
 
 
+
         public static IServiceCollection AddApplicationIdentity(
             this IServiceCollection services,
             IConfiguration configuration)
@@ -39,6 +40,11 @@
 
             services.Configure<IdentityOptions>(
                 configuration.GetSection("IdentitySettings"));
+
+            services.ConfigureApplicationCookie(options =>
+            {
+                options.AccessDeniedPath = "/Home/AccessDenied";
+            });
 
             return services;
         }

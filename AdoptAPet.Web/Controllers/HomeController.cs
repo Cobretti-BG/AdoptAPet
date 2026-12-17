@@ -1,9 +1,8 @@
 namespace AdoptAPet.Web.Controllers
 {
-    using System.Diagnostics;
-
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-
+    using System.Diagnostics;
     using ViewModels;
     public class HomeController : Controller
     {
@@ -34,6 +33,16 @@ namespace AdoptAPet.Web.Controllers
         public IActionResult NotFoundPage()
         {
             Response.StatusCode = StatusCodes.Status404NotFound;
+
+            return View();
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult AccessDenied()
+        {
+            Response.StatusCode = StatusCodes.Status403Forbidden;
 
             return View();
         }
