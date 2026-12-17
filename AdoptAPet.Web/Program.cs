@@ -86,6 +86,11 @@ namespace AdoptAPet.Web
                 await IdentityRoleSeeder.SeedRolesAsync(app.Services);
 
                 await IdentityAdminSeeder.SeedAdminAsync(app.Services, app.Configuration);
+
+                if (app.Environment.IsDevelopment())
+                {
+                    await DemoPetSeeder.SeedAsync(app.Services);
+                }
             }
 
             app.Run();
