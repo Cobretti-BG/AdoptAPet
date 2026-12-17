@@ -89,6 +89,7 @@ namespace AdoptAPet.Web
 
                 if (app.Environment.IsDevelopment())
                 {
+                    await DemoAccountSeeder.SeedAsync(app.Services, app.Configuration);
                     await DemoPetSeeder.SeedAsync(app.Services);
                 }
             }
