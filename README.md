@@ -24,6 +24,8 @@ The application was originally developed for **SoftUni ASP.NET Fundamentals** an
 4. Approving a request marks the pet as **Adopted** and prevents further applications.
 5. The application's services validate ownership, availability, and permitted status changes.
 
+
+
 ### Reports and administration
 
 - Authenticated users can report another owner's available listing, selecting a reason and optionally providing details.
@@ -39,6 +41,12 @@ The application was originally developed for **SoftUni ASP.NET Fundamentals** an
 - Consistent green visual theme, paw-print background, custom home-page artwork, and redesigned footer.
 - Friendly custom **404 Not Found** and **500 Error** pages.
 - Validation messages and feedback for important user actions.
+
+### Recent Enhancements
+
+- **User registration and profiles:** Extended registration and profile management with personal information, including first name, last name, and optional phone number.
+
+- **Adoption request contact options:** Applicants can use their profile phone number, provide an alternative number, or leave the contact phone optional. Includes validation and automated tests.
 
 ## Technology stack
 
@@ -230,7 +238,7 @@ At the last recorded verification checkpoint:
 
 | Metric | Result |
 |---|---:|
-| Automated tests passing | **216** |
+| Automated tests passing | **222** |
 | Service-layer line coverage | **78.71%** |
 | Service-layer branch coverage | **70.14%** |
 
