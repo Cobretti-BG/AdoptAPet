@@ -26,40 +26,35 @@ namespace AdoptAPet.Web.Areas.Identity.Pages.Account.Manage
             _signInManager = signInManager;
         }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         public string Username { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         [TempData]
         public string StatusMessage { get; set; }
-
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         [BindProperty]
+
         public InputModel Input { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         public class InputModel
         {
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
-            [Phone]
+            [StringLength(50, ErrorMessage =
+                "First name cannot exceed 50 characters.")]
+            [Display(Name = "First name")]
+            public string FirstName { get; set; }
+
+            [StringLength(50, ErrorMessage =
+                "Last name cannot exceed 50 characters.")]
+            [Display(Name = "Last name")]
+            public string LastName { get; set; }
+
+            [Phone(ErrorMessage =
+                "Please enter a valid phone number.")]
+            [StringLength(30, ErrorMessage =
+                "Phone number cannot exceed 30 characters.")]
             [Display(Name = "Phone number")]
             public string PhoneNumber { get; set; }
         }
+
+
 
         private async Task LoadAsync(ApplicationUser user)
         {
@@ -70,9 +65,12 @@ namespace AdoptAPet.Web.Areas.Identity.Pages.Account.Manage
 
             Input = new InputModel
             {
+                FirstName = user.FirstName,
+                LastName = user.LastName,
                 PhoneNumber = phoneNumber
             };
         }
+
 
         public async Task<IActionResult> OnGetAsync()
         {
@@ -86,34 +84,82 @@ namespace AdoptAPet.Web.Areas.Identity.Pages.Account.Manage
             return Page();
         }
 
+
         public async Task<IActionResult> OnPostAsync()
         {
             var user = await _userManager.GetUserAsync(User);
+
             if (user == null)
             {
-                return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+                return NotFound(
+                    $"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
             }
 
             if (!ModelState.IsValid)
             {
-                await LoadAsync(user);
+                Username = await _userManager.GetUserNameAsync(user);
                 return Page();
             }
 
-            var phoneNumber = await _userManager.GetPhoneNumberAsync(user);
-            if (Input.PhoneNumber != phoneNumber)
+            string firstName = string.IsNullOrWhiteSpace(Input.FirstName)
+                ? null
+                : Input.FirstName.Trim();
+
+            string lastName = string.IsNullOrWhiteSpace(Input.LastName)
+                ? null
+                : Input.LastName.Trim();
+
+            string phoneNumber = string.IsNullOrWhiteSpace(Input.PhoneNumber)
+                ? null
+                : Input.PhoneNumber.Trim();
+
+            bool namesChanged =
+                user.FirstName != firstName ||
+                user.LastName != lastName;
+
+            string currentPhoneNumber =
+                await _userManager.GetPhoneNumberAsync(user);
+
+            bool phoneChanged = currentPhoneNumber != phoneNumber;
+
+            if (namesChanged || phoneChanged)
             {
-                var setPhoneResult = await _userManager.SetPhoneNumberAsync(user, Input.PhoneNumber);
-                if (!setPhoneResult.Succeeded)
+                user.FirstName = firstName;
+                user.LastName = lastName;
+
+                IdentityResult result;
+
+                if (phoneChanged)
                 {
-                    StatusMessage = "Unexpected error when trying to set phone number.";
-                    return RedirectToPage();
+                    result = await _userManager.SetPhoneNumberAsync(
+                        user, phoneNumber);
+                }
+                else
+                {
+                    result = await _userManager.UpdateAsync(user);
+                }
+
+                if (!result.Succeeded)
+                {
+                    foreach (var error in result.Errors)
+                    {
+                        ModelState.AddModelError(
+                            string.Empty,
+                            error.Description);
+                    }
+
+                    Username = await _userManager.GetUserNameAsync(user);
+
+                    return Page();
                 }
             }
 
             await _signInManager.RefreshSignInAsync(user);
-            StatusMessage = "Your profile has been updated";
+
+            StatusMessage = "Your profile has been updated successfully.";
+
             return RedirectToPage();
         }
+
     }
 }

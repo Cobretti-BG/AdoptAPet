@@ -48,55 +48,42 @@ namespace AdoptAPet.Web.Areas.Identity.Pages.Account
             _logger = logger;
             _emailSender = emailSender;
         }
-
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         [BindProperty]
         public InputModel Input { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         public string ReturnUrl { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         public IList<AuthenticationScheme> ExternalLogins { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         public class InputModel
         {
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
+
+            [Required(ErrorMessage = "Please enter your first name.")]
+            [StringLength(50, ErrorMessage = "First name cannot exceed 50 characters.")]
+            [Display(Name = "First name")]
+            public string FirstName { get; set; }
+
+            [Required(ErrorMessage = "Please enter your last name.")]
+            [StringLength(50, ErrorMessage = "Last name cannot exceed 50 characters.")]
+            [Display(Name = "Last name")]
+            public string LastName { get; set; }
+
+            [Phone(ErrorMessage = "Please enter a valid phone number.")]
+            [StringLength(30, ErrorMessage = "Phone number cannot exceed 30 characters.")]
+            [Display(Name = "Phone number (optional)")]
+            public string PhoneNumber { get; set; }
+
             [Required]
             [EmailAddress]
             [Display(Name = "Email")]
             public string Email { get; set; }
 
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
             [Required]
             [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
             [DataType(DataType.Password)]
             [Display(Name = "Password")]
             public string Password { get; set; }
 
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
             [DataType(DataType.Password)]
             [Display(Name = "Confirm password")]
             [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
@@ -117,6 +104,12 @@ namespace AdoptAPet.Web.Areas.Identity.Pages.Account
             if (ModelState.IsValid)
             {
                 var user = CreateUser();
+
+                user.FirstName = Input.FirstName.Trim();
+                user.LastName = Input.LastName.Trim();
+
+                user.PhoneNumber = string.IsNullOrWhiteSpace(Input.PhoneNumber) ? null : Input.PhoneNumber.Trim();
+
 
                 await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
                 await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
@@ -148,10 +141,31 @@ namespace AdoptAPet.Web.Areas.Identity.Pages.Account
                         return LocalRedirect(returnUrl);
                     }
                 }
+
+                bool emailAlreadyExists = result.Errors.Any(error =>
+                    error.Code == "DuplicateUserName" ||
+                    error.Code == "DuplicateEmail");
+
+                if (emailAlreadyExists)
+                {
+                    ModelState.AddModelError(
+                        "Input.Email",
+                        "An account with this email address already exists.");
+                }
+
                 foreach (var error in result.Errors)
                 {
-                    ModelState.AddModelError(string.Empty, error.Description);
+                    if (error.Code == "DuplicateUserName" ||
+                        error.Code == "DuplicateEmail")
+                    {
+                        continue;
+                    }
+
+                    ModelState.AddModelError(
+                        string.Empty,
+                        error.Description);
                 }
+
             }
 
             // If we got this far, something failed, redisplay form

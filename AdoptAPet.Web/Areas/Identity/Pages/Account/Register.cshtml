@@ -25,6 +25,32 @@
                          class="text-danger mb-3"
                          role="alert">
                     </div>
+                    
+                    <div class="form-floating mb-3">
+                        <input asp-for="Input.FirstName"
+                               class="form-control"
+                               autocomplete="given-name"
+                               aria-required="true"
+                               placeholder="First name" />
+                    
+                        <label asp-for="Input.FirstName"></label>
+                    
+                        <span asp-validation-for="Input.FirstName"
+                              class="text-danger"></span>
+                    </div>
+                    
+                    <div class="form-floating mb-3">
+                        <input asp-for="Input.LastName"
+                               class="form-control"
+                               autocomplete="family-name"
+                               aria-required="true"
+                               placeholder="Last name" />
+                    
+                        <label asp-for="Input.LastName"></label>
+                    
+                        <span asp-validation-for="Input.LastName"
+                              class="text-danger"></span>
+                    </div>
 
                     <div class="form-floating mb-3">
                         <input asp-for="Input.Email"
@@ -34,6 +60,19 @@
                                placeholder="name@example.com" />
                         <label asp-for="Input.Email">Email address</label>
                         <span asp-validation-for="Input.Email"
+                              class="text-danger"></span>
+                    </div>
+                    
+                    <div class="form-floating mb-3">
+                        <input asp-for="Input.PhoneNumber"
+                               type="tel"
+                               class="form-control"
+                               autocomplete="tel"
+                               placeholder="+359 888 123 456" />
+                    
+                        <label asp-for="Input.PhoneNumber"></label>
+                    
+                        <span asp-validation-for="Input.PhoneNumber"
                               class="text-danger"></span>
                     </div>
 
