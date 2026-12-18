@@ -68,11 +68,27 @@
                                         : request.PetName)
                                 </a>
                             </td>
-
                             
-                            <td class="request-message"><span>@request.Message</span></td>
-
-
+                            <td>
+                                <div class="request-message">
+                                    <span>@request.Message</span>
+                                </div>
+                            
+                                <div class="small text-muted mt-2">
+                                    <span aria-hidden="true">☎</span>
+                                    <span class="fw-semibold">Contact phone:</span>
+                            
+                                    @if (!string.IsNullOrWhiteSpace(request.ContactPhoneNumber))
+                                    {
+                                        <span>@request.ContactPhoneNumber</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Not provided</span>
+                                    }
+                                </div>
+                            </td>
+                            
                             <td class="text-nowrap">
                                 @request.CreatedOn.ToString(DateTimeFormat)
                             </td>

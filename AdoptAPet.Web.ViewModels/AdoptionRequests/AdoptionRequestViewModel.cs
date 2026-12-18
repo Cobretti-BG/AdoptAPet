@@ -18,6 +18,9 @@
 
         public string Message { get; set; } = string.Empty;
 
+        [Display(Name = "Contact phone")]
+        public string? ContactPhoneNumber { get; set; }
+
         public AdoptionRequestStatus Status { get; set; }
 
         [Display(Name = "Submitted on")]

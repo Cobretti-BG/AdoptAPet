@@ -16,6 +16,8 @@
         public string? ApplicantUserName { get; set; }
 
         public string Message { get; set; } = string.Empty;
+        
+        public string? ContactPhoneNumber { get; set; }
 
         public AdoptionRequestStatus Status { get; set; }
 

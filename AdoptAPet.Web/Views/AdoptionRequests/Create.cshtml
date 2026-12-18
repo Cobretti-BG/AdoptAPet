@@ -1,6 +1,14 @@
 ﻿@model CreateAdoptionRequestViewModel
 
 @{
+    string? accountPhoneNumber = ViewData["AccountPhoneNumber"] as string;
+
+    bool hasAccountPhone = !string.IsNullOrWhiteSpace(accountPhoneNumber);
+
+    string selectedPhoneOption = Model.UseAccountPhoneNumber && hasAccountPhone ? "account" : !string.IsNullOrWhiteSpace(Model.ContactPhoneNumber) ? "different" : "none";
+}
+
+@{
     ViewData["Title"] = "Request Adoption";
 }
 
@@ -21,6 +29,88 @@
 
                         <div asp-validation-summary="ModelOnly"
                              class="text-danger mb-3"></div>
+                        
+                        <fieldset class="mt-4 mb-4">
+                            <legend class="h5 mb-3">
+                                Contact information
+                            </legend>
+                        
+                            <p class="text-muted small mb-3">
+                                You can provide a phone number so the pet owner
+                                can contact you about your adoption request.
+                                This information is optional.
+                            </p>
+                        
+                            <input asp-for="UseAccountPhoneNumber"
+                                   type="hidden" />
+                        
+                            @if (hasAccountPhone)
+                            {
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input"
+                                           type="radio"
+                                           name="contactPhoneChoice"
+                                           id="phoneChoiceAccount"
+                                           value="account"
+                                           checked="@(selectedPhoneOption == "account")" />
+                        
+                                    <label class="form-check-label"
+                                           for="phoneChoiceAccount">
+                                        <strong>Use my account phone number</strong>
+                                        <span class="d-block text-muted small">
+                                            @accountPhoneNumber
+                                        </span>
+                                    </label>
+                                </div>
+                            }
+                        
+                            <div class="form-check mb-3">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       name="contactPhoneChoice"
+                                       id="phoneChoiceDifferent"
+                                       value="different"
+                                       checked="@(selectedPhoneOption == "different")" />
+                        
+                                <label class="form-check-label"
+                                       for="phoneChoiceDifferent">
+                                    Enter a different phone number
+                                </label>
+                            </div>
+                        
+                            <div id="alternativePhoneContainer"
+                                 class="mb-3 ms-4"
+                                 hidden="@(selectedPhoneOption != "different")">
+                        
+                                <div class="form-floating">
+                                    <input asp-for="ContactPhoneNumber"
+                                           type="tel"
+                                           class="form-control"
+                                           autocomplete="tel"
+                                           placeholder=" "
+                                           disabled="@(selectedPhoneOption != "different")" />
+                        
+                                    <label asp-for="ContactPhoneNumber"></label>
+                        
+                                    <span asp-validation-for="ContactPhoneNumber"
+                                          class="text-danger"></span>
+                                </div>
+                            </div>
+                        
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       name="contactPhoneChoice"
+                                       id="phoneChoiceNone"
+                                       value="none"
+                                       checked="@(selectedPhoneOption == "none")" />
+                        
+                                <label class="form-check-label"
+                                       for="phoneChoiceNone">
+                                    Don't provide a phone number
+                                </label>
+                            </div>
+                        </fieldset>
 
                         <div class="mb-3">
                             <label asp-for="Message"
@@ -56,6 +146,50 @@
     </div>
 </div>
 
+
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const phoneChoices = document.querySelectorAll(
+                'input[name="contactPhoneChoice"]');
+
+            const useAccountPhone = document.getElementById(
+                "UseAccountPhoneNumber");
+
+            const alternativeContainer = document.getElementById(
+                "alternativePhoneContainer");
+
+            const alternativePhone = document.getElementById(
+                "ContactPhoneNumber");
+
+            function updatePhoneSelection() {
+                const selected = document.querySelector(
+                    'input[name="contactPhoneChoice"]:checked');
+
+                const choice = selected?.value ?? "none";
+
+                useAccountPhone.value =
+                    choice === "account" ? "true" : "false";
+
+                const showAlternative = choice === "different";
+
+                alternativeContainer.hidden = !showAlternative;
+                alternativePhone.disabled = !showAlternative;
+
+                if (!showAlternative) {
+                    alternativePhone.value = "";
+                }
+            }
+
+            phoneChoices.forEach(radio => {
+                radio.addEventListener(
+                    "change",
+                    updatePhoneSelection);
+            });
+
+            updatePhoneSelection();
+        });
+    </script>
 }

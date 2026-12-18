@@ -1,8 +1,8 @@
 ﻿namespace AdoptAPet.Services.Core.Validators
 {
-    using static Data.Common.EntityValidation.AdoptionRequest;
-
     using Common.DTOs;
+    using System.ComponentModel.DataAnnotations;
+    using static Data.Common.EntityValidation.AdoptionRequest;
 
     internal static class AdoptionRequestInputValidator
     {
@@ -28,6 +28,22 @@
             if (messageLength > MessageMaxLength)
             {
                 return $"The adoption request message cannot exceed {MessageMaxLength} characters.";
+            }
+
+            if (!dto.UseAccountPhoneNumber &&
+                !string.IsNullOrWhiteSpace(dto.ContactPhoneNumber))
+            {
+                string phoneNumber = dto.ContactPhoneNumber.Trim();
+
+                if (phoneNumber.Length > 30)
+                {
+                    return "The contact phone number cannot exceed 30 characters.";
+                }
+
+                if (!new PhoneAttribute().IsValid(phoneNumber))
+                {
+                    return "Please enter a valid contact phone number.";
+                }
             }
 
             return null;

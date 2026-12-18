@@ -15,6 +15,8 @@
 
         public string Message { get; set; } = string.Empty;
 
+        public string? ContactPhoneNumber { get; set; }
+
         public AdoptionRequestStatus Status { get; set; }
             = AdoptionRequestStatus.Pending;
 

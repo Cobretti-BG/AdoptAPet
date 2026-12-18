@@ -23,6 +23,10 @@
             builder.Property(r => r.CreatedOn)
                 .IsRequired();
 
+            builder.Property(r => r.ContactPhoneNumber)
+                .HasMaxLength(30)
+                .IsRequired(false);
+
             builder.HasIndex(r => new
             {
                 r.PetId,

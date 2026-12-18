@@ -1,17 +1,15 @@
 ﻿namespace AdoptAPet.Web.Controllers
 {
-    using System.Security.Claims;
-
-    using Microsoft.AspNetCore.Authorization;
-    using Microsoft.AspNetCore.Mvc;
-
+    using AdoptAPet.Data.Models;
     using Data.Models.Enums;
-
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Identity;
+    using Microsoft.AspNetCore.Mvc;
     using Services.Common.Contracts;
     using Services.Common.DTOs;
-    using Services.Common.Results;
     using Services.Common.Errors;
-
+    using Services.Common.Results;
+    using System.Security.Claims;
     using ViewModels.AdoptionRequests;
 
     [Authorize]
@@ -19,11 +17,13 @@
     {
         private readonly IAdoptionRequestService adoptionRequestService;
         private readonly IPetService petService;
+        private readonly UserManager<ApplicationUser> userManager;
 
-        public AdoptionRequestsController(IAdoptionRequestService adoptionRequestService, IPetService petService)
+        public AdoptionRequestsController(IAdoptionRequestService adoptionRequestService, IPetService petService, UserManager<ApplicationUser> userManager)
         {
             this.adoptionRequestService = adoptionRequestService;
             this.petService = petService;
+            this.userManager = userManager;
         }
 
         [HttpGet]
@@ -70,11 +70,15 @@
                 PetId = result.Data.Id
             };
 
+
             ViewData["PetName"] = string.IsNullOrWhiteSpace(result.Data.Name)
                 ? result.Data.Species
                 : result.Data.Name;
 
+            await LoadAccountPhoneNumberAsync();
+
             return View(model);
+
         }
 
         [HttpPost]
@@ -84,6 +88,14 @@
             if (model.PetId <= 0)
             {
                 return NotFound();
+            }
+
+            if (model.UseAccountPhoneNumber)
+            {
+                model.ContactPhoneNumber = null;
+
+                ModelState.Remove(
+                    nameof(CreateAdoptionRequestViewModel.ContactPhoneNumber));
             }
 
             if (!ModelState.IsValid)
@@ -100,6 +112,8 @@
                     ? petResult.Data.Species
                     : petResult.Data.Name;
 
+                await LoadAccountPhoneNumberAsync();
+
                 return View(model);
             }
 
@@ -113,7 +127,9 @@
             CreateAdoptionRequestDto dto = new CreateAdoptionRequestDto
             {
                 PetId = model.PetId,
-                Message = model.Message
+                Message = model.Message,
+                UseAccountPhoneNumber = model.UseAccountPhoneNumber,
+                ContactPhoneNumber = model.ContactPhoneNumber
             };
 
             ServiceResult<int> result = await adoptionRequestService.CreateAsync(
@@ -160,6 +176,8 @@
                     ? petResult.Data.Species
                     : petResult.Data.Name;
 
+                await LoadAccountPhoneNumberAsync();
+
                 return View(model);
             }
 
@@ -198,6 +216,7 @@
                     PetName = request.PetName,
                     ApplicantUserName = request.ApplicantUserName,
                     Message = request.Message,
+                    ContactPhoneNumber = request.ContactPhoneNumber,
                     Status = request.Status,
                     CreatedOn = request.CreatedOn
                 })
@@ -249,6 +268,7 @@
                     PetName = request.PetName,
                     ApplicantUserName = request.ApplicantUserName,
                     Message = request.Message,
+                    ContactPhoneNumber = request.ContactPhoneNumber,
                     Status = request.Status,
                     CreatedOn = request.CreatedOn
                 })
@@ -389,6 +409,21 @@
         private string? GetCurrentUserId()
         {
             return User.FindFirstValue(ClaimTypes.NameIdentifier);
+        }
+
+        private async Task LoadAccountPhoneNumberAsync()
+        {
+            string? currentUserId = GetCurrentUserId();
+
+            if (string.IsNullOrWhiteSpace(currentUserId))
+            {
+                ViewData["AccountPhoneNumber"] = null;
+                return;
+            }
+
+            ApplicationUser? user = await userManager.FindByIdAsync(currentUserId);
+
+            ViewData["AccountPhoneNumber"] = string.IsNullOrWhiteSpace(user?.PhoneNumber) ? null : user.PhoneNumber.Trim();
         }
     }
 }

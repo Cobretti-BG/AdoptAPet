@@ -87,8 +87,32 @@
 
                             <hr class="my-3" />
 
-                            <h3 class="h6 mb-2">Applicant's message</h3>
-                                <p class="request-message owner-request-message mb-4">@request.Message</p>
+
+<div class="mb-3">
+    <div class="pet-details-information rounded-3
+                d-inline-flex flex-wrap align-items-center
+                gap-2 px-3 py-2">
+
+        <span aria-hidden="true">☎</span>
+
+        <strong>Phone number:</strong>
+
+        @if (!string.IsNullOrWhiteSpace(request.ContactPhoneNumber))
+        {
+            <span>@request.ContactPhoneNumber</span>
+        }
+        else
+        {
+            <span class="text-muted">Not provided</span>
+        }
+    </div>
+</div>
+
+<h3 class="h6 mb-2">Applicant's message</h3>
+
+<div class="pet-details-information rounded-3 p-3 mb-4">
+    <p class="request-message owner-request-message mb-0">@request.Message</p>
+</div>
 
 
                             @if (request.Status == AdoptionRequestStatus.Pending)

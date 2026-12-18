@@ -1380,5 +1380,430 @@
                 testContext.ChangeTracker.Entries<AdoptionRequest>(),
                 entry => entry.State == EntityState.Added);
         }
+
+        [Fact]
+        public async Task CreateAsync_WhenUsingAccountPhone_ShouldStoreSavedPhoneAndIgnoreSubmittedPhone()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "owner@test.com",
+                Email = "owner@test.com"
+            };
+
+            ApplicationUser applicant = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "applicant@test.com",
+                Email = "applicant@test.com",
+                PhoneNumber = "+359888123456"
+            };
+
+            database.Context.Users.AddRange(owner, applicant);
+
+            Pet pet = new Pet
+            {
+                Name = "Buddy",
+                Species = "Dog",
+                Description = "A friendly dog looking for a home.",
+                Location = "Sofia",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id,
+                CreatedOn = DateTime.UtcNow
+            };
+
+            database.Context.Pets.Add(pet);
+            await database.Context.SaveChangesAsync();
+
+            AdoptionRequestService service = new AdoptionRequestService(database.Context);
+
+            CreateAdoptionRequestDto dto = new CreateAdoptionRequestDto
+            {
+                PetId = pet.Id,
+                Message = "I would love to adopt Buddy.",
+                UseAccountPhoneNumber = true,
+
+                // Simulates a manipulated form submission.
+                ContactPhoneNumber = "+359999999999"
+            };
+
+            // Act
+            ServiceResult<int> result = await service.CreateAsync(dto, applicant.Id);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+
+            using ApplicationDbContext verificationContext = database.CreateContext();
+
+            AdoptionRequest savedRequest = await verificationContext.AdoptionRequests
+                    .SingleAsync();
+
+            Assert.Equal(applicant.PhoneNumber,
+                savedRequest.ContactPhoneNumber);
+
+            Assert.NotEqual(dto.ContactPhoneNumber, savedRequest.ContactPhoneNumber);
+        }
+
+        [Fact]
+        public async Task CreateAsync_WhenUsingDifferentPhone_ShouldStoreProvidedPhone()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "owner@test.com",
+                Email = "owner@test.com"
+            };
+
+            ApplicationUser applicant = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "applicant@test.com",
+                Email = "applicant@test.com",
+                PhoneNumber = "+359888123456"
+            };
+
+            database.Context.Users.AddRange(owner, applicant);
+
+            Pet pet = new Pet
+            {
+                Name = "Luna",
+                Species = "Cat",
+                Description = "A friendly cat looking for a family.",
+                Location = "Varna",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id,
+                CreatedOn = DateTime.UtcNow
+            };
+
+            database.Context.Pets.Add(pet);
+            await database.Context.SaveChangesAsync();
+
+            AdoptionRequestService service = new AdoptionRequestService(database.Context);
+
+            const string alternativePhone = "+359899654321";
+
+            CreateAdoptionRequestDto dto = new CreateAdoptionRequestDto
+            {
+                PetId = pet.Id,
+                Message = "I would love to adopt Luna.",
+                UseAccountPhoneNumber = false,
+                ContactPhoneNumber = alternativePhone
+            };
+
+            // Act
+            ServiceResult<int> result = await service.CreateAsync(dto, applicant.Id);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+
+            using ApplicationDbContext verificationContext = database.CreateContext();
+
+            AdoptionRequest savedRequest = await verificationContext.AdoptionRequests
+                    .SingleAsync();
+
+            Assert.Equal(alternativePhone, savedRequest.ContactPhoneNumber);
+
+            Assert.NotEqual(applicant.PhoneNumber, savedRequest.ContactPhoneNumber);
+        }
+
+        [Fact]
+        public async Task CreateAsync_WhenPhoneNotProvided_ShouldStoreNullEvenIfAccountHasPhone()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "owner@test.com",
+                Email = "owner@test.com"
+            };
+
+            ApplicationUser applicant = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "applicant@test.com",
+                Email = "applicant@test.com",
+                PhoneNumber = "+359888123456"
+            };
+
+            database.Context.Users.AddRange(owner, applicant);
+
+            Pet pet = new Pet
+            {
+                Name = "Max",
+                Species = "Dog",
+                Description = "A friendly dog looking for a family.",
+                Location = "Plovdiv",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id,
+                CreatedOn = DateTime.UtcNow
+            };
+
+            database.Context.Pets.Add(pet);
+            await database.Context.SaveChangesAsync();
+
+            AdoptionRequestService service = new AdoptionRequestService(database.Context);
+
+            CreateAdoptionRequestDto dto = new CreateAdoptionRequestDto
+            {
+                PetId = pet.Id,
+                Message = "I would love to adopt Max.",
+                UseAccountPhoneNumber = false,
+                ContactPhoneNumber = null
+            };
+
+            // Act
+            ServiceResult<int> result = await service.CreateAsync(dto, applicant.Id);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+
+            using ApplicationDbContext verificationContext = database.CreateContext();
+
+            AdoptionRequest savedRequest = await verificationContext.AdoptionRequests
+                    .SingleAsync();
+
+            Assert.Null(savedRequest.ContactPhoneNumber);
+
+            ApplicationUser savedApplicant = await verificationContext.Users
+                    .SingleAsync(u => u.Id == applicant.Id);
+
+            Assert.Equal("+359888123456", savedApplicant.PhoneNumber);
+        }
+
+        [Fact]
+        public async Task CreateAsync_WhenAccountPhoneRequestedButMissing_ShouldReturnValidationFailure()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "owner@test.com",
+                Email = "owner@test.com"
+            };
+
+            ApplicationUser applicant = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "applicant@test.com",
+                Email = "applicant@test.com",
+                PhoneNumber = null
+            };
+
+            database.Context.Users.AddRange(owner, applicant);
+
+            Pet pet = new Pet
+            {
+                Name = "Bella",
+                Species = "Dog",
+                Description = "A friendly dog looking for a family.",
+                Location = "Varna",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id,
+                CreatedOn = DateTime.UtcNow
+            };
+
+            database.Context.Pets.Add(pet);
+            await database.Context.SaveChangesAsync();
+
+            AdoptionRequestService service = new AdoptionRequestService(database.Context);
+
+            CreateAdoptionRequestDto dto = new CreateAdoptionRequestDto
+            {
+                PetId = pet.Id,
+                Message = "I would love to adopt Bella.",
+                UseAccountPhoneNumber = true,
+                ContactPhoneNumber = null
+            };
+
+            // Act
+            ServiceResult<int> result = await service.CreateAsync(dto, applicant.Id);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(ServiceErrorKeys.ValidationFailed, result.ErrorKey);
+
+            Assert.Contains("does not have a saved phone number", result.ErrorMessage ?? string.Empty);
+
+            using ApplicationDbContext verificationContext = database.CreateContext();
+
+            Assert.False(await verificationContext.AdoptionRequests.AnyAsync());
+        }
+
+        [Fact]
+        public async Task CreateAsync_WhenContactPhoneIsInvalid_ShouldReturnValidationFailure()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            ApplicationUser owner = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "owner@test.com",
+                Email = "owner@test.com"
+            };
+
+            ApplicationUser applicant = new ApplicationUser
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "applicant@test.com",
+                Email = "applicant@test.com"
+            };
+
+            database.Context.Users.AddRange(owner, applicant);
+
+            Pet pet = new Pet
+            {
+                Name = "Rocky",
+                Species = "Dog",
+                Description = "A friendly dog looking for a family.",
+                Location = "Sofia",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id,
+                CreatedOn = DateTime.UtcNow
+            };
+
+            database.Context.Pets.Add(pet);
+            await database.Context.SaveChangesAsync();
+
+            AdoptionRequestService service = new AdoptionRequestService(database.Context);
+
+            CreateAdoptionRequestDto dto = new CreateAdoptionRequestDto
+            {
+                PetId = pet.Id,
+                Message = "I would love to adopt Rocky.",
+                UseAccountPhoneNumber = false,
+                ContactPhoneNumber = "not-a-phone"
+            };
+
+            // Act
+            ServiceResult<int> result = await service.CreateAsync(dto, applicant.Id);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+
+            Assert.Equal(ServiceErrorKeys.ValidationFailed, result.ErrorKey);
+
+            Assert.Contains("valid contact phone number", result.ErrorMessage ?? string.Empty);
+
+            using ApplicationDbContext verificationContext = database.CreateContext();
+
+            Assert.False(await verificationContext.AdoptionRequests.AnyAsync());
+        }
+
+        [Fact]
+        public async Task GetRequests_ShouldExposeContactPhoneOnlyToAuthorizedUsers()
+        {
+            // Arrange
+            using TestDatabaseHelper database = new TestDatabaseHelper();
+
+            ApplicationUser owner = new()
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "owner@test.com",
+                Email = "owner@test.com"
+            };
+
+            ApplicationUser applicant = new()
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "applicant@test.com",
+                Email = "applicant@test.com",
+                PhoneNumber = "+359899999999"
+            };
+
+            ApplicationUser unrelatedUser = new()
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserName = "unrelated@test.com",
+                Email = "unrelated@test.com"
+            };
+
+            database.Context.Users.AddRange(
+                owner, applicant, unrelatedUser);
+
+            Pet pet = new()
+            {
+                Name = "Buddy",
+                Species = "Dog",
+                Description = "A friendly dog looking for a home.",
+                Location = "Sofia",
+                Status = PetStatus.Available,
+                OwnerId = owner.Id
+            };
+
+            database.Context.Pets.Add(pet);
+            await database.Context.SaveChangesAsync();
+
+            const string sharedPhone = "+359888123456";
+
+            database.Context.AdoptionRequests.Add(new AdoptionRequest
+            {
+                PetId = pet.Id,
+                ApplicantId = applicant.Id,
+                Message = "I would love to adopt Buddy.",
+                ContactPhoneNumber = sharedPhone,
+                Status = AdoptionRequestStatus.Pending
+            });
+
+            await database.Context.SaveChangesAsync();
+
+            using ApplicationDbContext verificationContext = database.CreateContext();
+
+            AdoptionRequestService service = new AdoptionRequestService(verificationContext);
+
+            // Act: Pet owner views requests for their pet.
+            ServiceResult<IReadOnlyCollection<AdoptionRequestDto>> ownerResult = await service.GetByPetOwnerAsync(owner.Id, pet.Id);
+
+            // Assert: Owner sees the submitted phone number.
+            Assert.True(ownerResult.IsSuccess);
+            Assert.NotNull(ownerResult.Data);
+
+            AdoptionRequestDto ownerRequest = Assert.Single(ownerResult.Data);
+
+            Assert.Equal(sharedPhone, ownerRequest.ContactPhoneNumber);
+
+            // Act: Applicant views their own requests.
+            ServiceResult<IReadOnlyCollection<AdoptionRequestDto>> applicantResult = await service.GetByApplicantAsync(applicant.Id);
+
+            // Assert: Applicant sees the same submitted number.
+            Assert.True(applicantResult.IsSuccess);
+            Assert.NotNull(applicantResult.Data);
+
+            AdoptionRequestDto applicantRequest = Assert.Single(applicantResult.Data);
+
+            Assert.Equal(sharedPhone, applicantRequest.ContactPhoneNumber);
+
+            // The stored contact number is not automatically
+            // replaced with the applicant's account phone.
+            Assert.NotEqual(applicant.PhoneNumber, applicantRequest.ContactPhoneNumber);
+
+            // Act: Unrelated user attempts to access
+            // the owner's pet requests.
+            ServiceResult<IReadOnlyCollection<AdoptionRequestDto>> unauthorizedOwnerResult = await service.GetByPetOwnerAsync(unrelatedUser.Id, pet.Id);
+
+            // Assert: Access is denied at the service layer.
+            Assert.False(unauthorizedOwnerResult.IsSuccess);
+
+            Assert.Equal(ServiceErrorKeys.PetNotFound, unauthorizedOwnerResult.ErrorKey);
+
+            // Act: Unrelated user views their own request list.
+            ServiceResult<IReadOnlyCollection<AdoptionRequestDto>> unrelatedApplicantResult = await service.GetByApplicantAsync(unrelatedUser.Id);
+
+            // Assert: Other applicants' requests are not exposed.
+            Assert.True(unrelatedApplicantResult.IsSuccess);
+            Assert.NotNull(unrelatedApplicantResult.Data);
+            Assert.Empty(unrelatedApplicantResult.Data);
+        }
+
     }
 }
