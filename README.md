@@ -134,13 +134,7 @@ Important states include **Available / Adopted / Hidden** for pets and **Pending
 
 ### 1. Get the Advanced project
 
-Clone the `advanced` branch, which contains the ASP.NET Advanced implementation:
-
-```powershell
-git clone --branch advanced --single-branch https://github.com/Cobretti-BG/AdoptAPet.git
-cd AdoptAPet
-dotnet restore AdoptAPet.slnx
-```
+Clone the branch, which contains the ASP.NET implementation.
 
 Open `AdoptAPet.slnx` in Visual Studio if using the IDE.
 
@@ -260,4 +254,3 @@ Coverage output is generated under `AdoptAPet.Services.Core.Tests/TestResults/`.
 
 **SoftUni:** ASP.NET Advanced — October 2026 individual project  
 **Source code:** [Cobretti-BG/AdoptAPet](https://github.com/Cobretti-BG/AdoptAPet/tree/advanced)  
-**Implementation branch:** `advanced`
